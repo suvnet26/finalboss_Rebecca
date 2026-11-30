@@ -1,6 +1,6 @@
 ﻿class program
 {
-    static void Main()
+    public static void Main()
     {
         while (true)
         {
@@ -38,6 +38,9 @@
 
     private void CreateBooking()
     {
-        //Skapa bokning
+        DateTime arrival = ConsoleInputReader.ReadDateTime("Skriv önskat datum för ankomst: ");
+        DateTime depature = ConsoleInputReader.ReadDateTime("Skriv önskat datum för avresa: ");
+        int guests = ConsoleInputReader.ReadInt("Ange antalet gäster: ");
+        int roomCount = ConsoleInputReader.ReadInt("Ange önskat antal rum: ");
     }
 }

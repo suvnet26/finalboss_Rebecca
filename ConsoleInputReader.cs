@@ -1,6 +1,6 @@
 internal static class ConsoleInputReader
 {
-    //Return text or whitespace if null
+    //Handles text for other methods
     private static string ReadLine(string prompt)
     {
         Console.Write(prompt);
@@ -26,7 +26,38 @@ internal static class ConsoleInputReader
                 return text;
             }
 
-            Console.WriteLine("This field cannot be empty.");
+            Console.WriteLine("Du måste fylla i alla fält innan du går vidare");
+        }
+    }
+
+    //Ask for and return datetime
+    public static DateTime ReadDateTime(string prompt)
+    {
+        while (true)
+        {
+            string text = ReadLine(prompt);
+            bool ok = DateTime.TryParse(text, out DateTime date);
+            if (ok)
+            {
+                return date;
+            }
+
+            Console.WriteLine("Ogiltigt datum, försök igen (ÅÅÅÅ-MM-DD)");
+        }
+    }
+
+    public static int ReadInt(string prompt)
+    {
+        while (true)
+        {
+            string text = ReadLine(prompt);
+            bool ok = int.TryParse(text, out int number);
+            if (number > 0)
+            {
+                return number;
+            }
+
+            Console.WriteLine("Du måste välja minst 1");
         }
     }
 
