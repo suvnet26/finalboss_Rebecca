@@ -1,4 +1,4 @@
-﻿class program
+﻿class Program
 {
     public static void Main()
     {
@@ -36,10 +36,10 @@
         }
     }
 
-    private void CreateBooking()
+    private static void CreateBooking()
     {
         DateTime arrival = ConsoleInputReader.ReadDateTime("Skriv önskat datum för ankomst: ");
-        DateTime depature = ConsoleInputReader.ReadDateTime("Skriv önskat datum för avresa: ");
+        DateTime departure = ConsoleInputReader.ReadDateTime("Skriv önskat datum för avresa: ");
         int guests = ConsoleInputReader.ReadInt("Ange antalet gäster: ");
         int roomCount = ConsoleInputReader.ReadInt("Ange önskat antal rum: ");
     }
