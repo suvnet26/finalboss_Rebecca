@@ -14,20 +14,30 @@
             {
                 case "1":
                     //Boka
+                    CreateBooking();
+                    ConsoleInputReader.WaitForAnyKey();
                     break;
 
                 case "2":
                     // Checka in/ut
+                    ConsoleInputReader.WaitForAnyKey();
                     break;
 
                 case "3":
                     //Avboka
+                    ConsoleInputReader.WaitForAnyKey();
                     break;
 
                 case "4":
                     //recension
+                    ConsoleInputReader.WaitForAnyKey();
                     break;
             }
         }
+    }
+
+    private void CreateBooking()
+    {
+        //Skapa bokning
     }
 }
