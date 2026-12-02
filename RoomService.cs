@@ -17,7 +17,7 @@ public class RoomService
         List<AvailableStandard> result = new List<AvailableStandard>();
         foreach (Standard standard in standards)
         {
-            int maxBooked = 0;
+            int maxRoomsBookedOneNight = 0;
             for (DateTime night = arrival; night < departure; night = night.AddDays(1))
             {
                 int bookedThisNight = 0;
@@ -35,14 +35,14 @@ public class RoomService
                         bookedThisNight++;
                     }
                 }
-                if (bookedThisNight > maxBooked)
-                    maxBooked = bookedThisNight;
+                if (bookedThisNight > maxRoomsBookedOneNight)
+                    maxRoomsBookedOneNight = bookedThisNight;
             }
             result.Add(
                 new AvailableStandard
                 {
                     Standard = standard,
-                    FreeRooms = standard.Quantity - maxBooked,
+                    FreeRooms = standard.Quantity - maxRoomsBookedOneNight,
                 }
             );
         }

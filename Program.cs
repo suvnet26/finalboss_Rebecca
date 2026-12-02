@@ -42,20 +42,28 @@
     {
         DateTime arrival = ConsoleInputReader.ReadDateTime("Skriv önskat datum för ankomst: ");
         DateTime departure = ConsoleInputReader.ReadDateTime("Skriv önskat datum för avresa: ");
-        int guests = ConsoleInputReader.ReadInt("Ange antalet gäster: ");
-        int roomCount = ConsoleInputReader.ReadInt("Ange önskat antal rum: ");
         try
         {
-            List<Room> rooms = _roomService.FindAvailableRooms(
+            List<AvailableStandard> availableStandards = _roomService.FindAvailableRooms(
                 arrival,
-                departure,
-                guests,
-                roomCount
+                departure
             );
+            foreach (AvailableStandard available in availableStandards)
+            {
+                Console.WriteLine(
+                    $"{available.Standard.Description} "
+                        + $"{available.Standard.Beds} bäddar "
+                        + $"{available.Standard.Price} kr/natt "
+                        + $"{available.FreeRooms} lediga "
+                );
+            }
         }
         catch (ArgumentException ex)
         {
             Console.WriteLine(ex.Message);
         }
+
+        int guests = ConsoleInputReader.ReadInt("Ange antalet gäster: ");
+        int roomCount = ConsoleInputReader.ReadInt("Ange önskat antal rum: ");
     }
 }
