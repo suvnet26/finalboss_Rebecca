@@ -2,12 +2,7 @@ public class RoomService
 {
     private readonly RoomRepository _roomRepository = new RoomRepository();
 
-    public List<Room> FindAvailableRooms(
-        DateTime arrival,
-        DateTime departure,
-        int guests,
-        int roomCount
-    )
+    public List<AvailableStandard> FindAvailableRooms(DateTime arrival, DateTime departure)
     {
         if (arrival < DateTime.Today)
         {
@@ -17,7 +12,40 @@ public class RoomService
         {
             throw new ArgumentException("Avresa måste vara efter ankomst");
         }
-        List<Room> rooms = _roomRepository.GetAvailableRooms(arrival, departure);
-        return rooms;
+        List<Standard> standards = _roomRepository.GetStandards();
+        List<BookedPeriod> bookings = _roomRepository.GetActiveBookings(arrival, departure);
+        List<AvailableStandard> result = new List<AvailableStandard>();
+        foreach (Standard standard in standards)
+        {
+            int maxBooked = 0;
+            for (DateTime night = arrival; night < departure; night = night.AddDays(1))
+            {
+                int bookedThisNight = 0;
+                foreach (BookedPeriod booking in bookings)
+                {
+                    //Checks if guest is supoesed to check
+                    // in on any of the nights we try to book
+                    // or if a guest are booked to deparure after the same nigths
+                    if (
+                        booking.StandardId == standard.Id
+                        && booking.BookedArrival <= night
+                        && booking.BookedCheckout > night
+                    )
+                    {
+                        bookedThisNight++;
+                    }
+                }
+                if (bookedThisNight > maxBooked)
+                    maxBooked = bookedThisNight;
+            }
+            result.Add(
+                new AvailableStandard
+                {
+                    Standard = standard,
+                    FreeRooms = standard.Quantity - maxBooked,
+                }
+            );
+        }
+        return result;
     }
 }
