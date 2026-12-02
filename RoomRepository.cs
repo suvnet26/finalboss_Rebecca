@@ -5,27 +5,34 @@ public class RoomRepository
 {
     private readonly string _connectionString = DatabaseConfig.GetConnectionString();
 
-    public List<Room> GetAvailableRooms(DateTime arrival, DateTime departure)
+    public List<BookedPeriod> GetActiveBookings(DateTime arrival, DateTime departure)
     {
         //Sql Vad vill vi hämta ut
         string sql = """
-        SELECT Room.Id, Room.RoomNumber, Standard.Name AS Standard, Standard.Price, Standard.Beds 
-FROM Room
-JOIN Standard ON Room.StandardId = Standard.Id
-WHERE Room.Id NOT IN (
-SELECT RoomToBooking.RoomId 
-FROM RoomToBooking
-JOIN Booking ON RoomToBooking.BookingId = Booking.Id
-WHERE Booking.Status <> 'Cancelled'
-AND RoomToBooking.BookedArrival < @departure
-AND RoomToBooking.BookedCheckOut > @arrival
-)
-""";
+               SELECT rtb.StandardId, rtb.BookedArrival, rtb.BookedCheckOut
+                FROM RoomToBooking rtb
+                JOIN Booking b on rtb.BookingId = b.Id
+                WHERE b.Status <> 'Cancelled'
+                AND rtb.CheckOut IS NULL
+                AND rtb.BookedArrival < @departure
+                AND rtb.BookedCheckOut > @arrival
+                
+            """;
         // Connection to mariadb
         using var connection = new MySqlConnection(_connectionString);
         //utför queryt
-        var rooms = connection.Query<Room>(sql, new { arrival, departure });
+        var bookings = connection.Query<BookedPeriod>(sql, new { arrival, departure });
         // retunera till listan
-        return rooms.ToList();
+        return bookings.ToList();
+    }
+
+    public List<Standard> GetStandards()
+    {
+        string sql = """"
+            SELECT * FROM Standard
+            """";
+        using var connection = new MySqlConnection(_connectionString);
+        var standards = connection.Query<Standard>(sql);
+        return standards.ToList();
     }
 }
