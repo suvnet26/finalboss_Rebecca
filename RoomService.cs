@@ -17,20 +17,25 @@ public class RoomService
         List<AvailableStandard> result = new List<AvailableStandard>();
         foreach (Standard standard in standards)
         {
+            //Sort bookings for specifik standard
+            List<BookedPeriod> standardBookings = bookings
+                .Where(b => b.StandardId == standard.Id)
+                .ToList();
+            //Sort out standard where no booking
+            if (standardBookings.Count == 0)
+            {
+                result.Add(
+                    new AvailableStandard { Standard = standard, FreeRooms = standard.Quantity }
+                );
+                continue;
+            }
             int maxRoomsBookedOneNight = 0;
             for (DateTime night = arrival; night < departure; night = night.AddDays(1))
             {
                 int bookedThisNight = 0;
-                foreach (BookedPeriod booking in bookings)
+                foreach (BookedPeriod booking in standardBookings)
                 {
-                    //Checks if guest is supoesed to check
-                    // in on any of the nights we try to book
-                    // or if a guest are booked to deparure after the same nigths
-                    if (
-                        booking.StandardId == standard.Id
-                        && booking.BookedArrival <= night
-                        && booking.BookedCheckout > night
-                    )
+                    if (booking.BookedArrival <= night && booking.BookedCheckout > night)
                     {
                         bookedThisNight++;
                     }

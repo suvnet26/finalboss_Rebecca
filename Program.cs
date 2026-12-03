@@ -48,13 +48,13 @@
                 arrival,
                 departure
             );
-            foreach (AvailableStandard available in availableStandards)
+            for(int i = 0; i < availableStandards.Count; i++) 
             {
                 Console.WriteLine(
-                    $"{available.Standard.Description} "
-                        + $"{available.Standard.Beds} bäddar "
-                        + $"{available.Standard.Price} kr/natt "
-                        + $"{available.FreeRooms} lediga "
+                     $"{i + 1}. {availableStandards[i].Standard.Description} "
+                        + $"{availableStandards[i].Standard.Beds} bäddar "
+                        + $"{availableStandards[i].Standard.Price} kr/natt "
+                        + $"{availableStandards[i].FreeRooms} lediga "
                 );
             }
         }
@@ -62,7 +62,7 @@
         {
             Console.WriteLine(ex.Message);
         }
-
+        int selectRoom = 
         int guests = ConsoleInputReader.ReadInt("Ange antalet gäster: ");
         int roomCount = ConsoleInputReader.ReadInt("Ange önskat antal rum: ");
     }
