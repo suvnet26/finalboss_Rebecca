@@ -3,6 +3,7 @@
 class Program
 {
     private static readonly RoomService _roomService = new RoomService();
+    private static readonly BookingService _bookingService = new BookingService();
 
     public static void Main()
     {
@@ -93,5 +94,6 @@ class Program
             if (!addRoom)
                 break;
         }
+        chosenRooms = _bookingService.CountPrice(arrival, departure);
     }
 }
