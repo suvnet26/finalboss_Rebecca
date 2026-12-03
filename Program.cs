@@ -1,4 +1,6 @@
-﻿class Program
+﻿using System.ComponentModel;
+
+class Program
 {
     private static readonly RoomService _roomService = new RoomService();
 
@@ -42,28 +44,54 @@
     {
         DateTime arrival = ConsoleInputReader.ReadDateTime("Skriv önskat datum för ankomst: ");
         DateTime departure = ConsoleInputReader.ReadDateTime("Skriv önskat datum för avresa: ");
+        List<AvailableStandard> availableStandards; // Avaiting List from service
         try
         {
-            List<AvailableStandard> availableStandards = _roomService.FindAvailableRooms(
-                arrival,
-                departure
-            );
-            for(int i = 0; i < availableStandards.Count; i++) 
+            availableStandards = _roomService.FindAvailableRooms(arrival, departure);
+        }
+        catch (ArgumentException ex)
+        {
+            Console.WriteLine(ex.Message);
+            return;
+        }
+        List<ChosenRoom> chosenRooms = [];
+        while (true)
+        {
+            for (int i = 0; i < availableStandards.Count; i++)
             {
                 Console.WriteLine(
-                     $"{i + 1}. {availableStandards[i].Standard.Description} "
+                    $"{i + 1}. {availableStandards[i].Standard.Description} "
                         + $"{availableStandards[i].Standard.Beds} bäddar "
                         + $"{availableStandards[i].Standard.Price} kr/natt "
                         + $"{availableStandards[i].FreeRooms} lediga "
                 );
             }
+            int selectRoom = ConsoleInputReader.ReadInt("Ange önskat rum: ");
+            int choice = selectRoom - 1;
+            if (choice >= availableStandards.Count || availableStandards[choice].FreeRooms == 0)
+            {
+                Console.WriteLine("Du måste välja ett ledigt rum från listan.");
+                continue;
+            }
+            int guests = ConsoleInputReader.ReadInt("Ange antalet gäster i rummet: ");
+            while (guests > availableStandards[choice].Standard.Beds)
+            {
+                Console.WriteLine(
+                    $"Rummet kan inte ha mer än {availableStandards[choice].Standard.Beds} gäster."
+                );
+                guests = ConsoleInputReader.ReadInt("Ange antalet gäster i rummet: ");
+            }
+            chosenRooms.Add(
+                new ChosenRoom
+                {
+                    Standard = availableStandards[choice].Standard,
+                    GuestCount = guests,
+                }
+            );
+            availableStandards[choice].FreeRooms--;
+            bool addRoom = ConsoleInputReader.ReadYesOrNo("Vill du lägga till fler rum?");
+            if (!addRoom)
+                break;
         }
-        catch (ArgumentException ex)
-        {
-            Console.WriteLine(ex.Message);
-        }
-        int selectRoom = 
-        int guests = ConsoleInputReader.ReadInt("Ange antalet gäster: ");
-        int roomCount = ConsoleInputReader.ReadInt("Ange önskat antal rum: ");
     }
 }

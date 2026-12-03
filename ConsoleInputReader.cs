@@ -78,4 +78,24 @@ internal static class ConsoleInputReader
         Console.WriteLine("---- Press key to continue ----");
         Console.ReadKey();
     }
+
+    public static bool ReadYesOrNo(string prompt)
+    {
+        while (true)
+        {
+            string text = ReadLine(prompt + " (j/n): ");
+
+            if (text == "j" || text == "J")
+            {
+                return true;
+            }
+
+            if (text == "n" || text == "N")
+            {
+                return false;
+            }
+
+            Console.WriteLine("Var god välj j eller n.");
+        }
+    }
 }
