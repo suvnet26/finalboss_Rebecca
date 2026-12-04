@@ -13,4 +13,24 @@ public class CustomerRepository
         var customer = connection.QueryFirstOrDefault<Customer>(sql, new { phoneNumber });
         return customer;
     }
+
+    public int AddCustomer(string name, string phoneNumber, string? email)
+    {
+        var sql = """"
+            INSERT INTO Customer (Name, PhoneNumber, Email)
+            VALUES (@name, @phoneNumber, @email);
+            SELECT LAST_INSERT_ID();
+            """";
+        using var connection = new MySqlConnection(_connectionString);
+        var id = connection.ExecuteScalar<int>(
+            sql,
+            new
+            {
+                name,
+                phoneNumber,
+                email,
+            }
+        );
+        return id;
+    }
 }

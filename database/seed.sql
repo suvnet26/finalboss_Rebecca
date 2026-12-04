@@ -21,16 +21,16 @@ INSERT INTO Room (Id, RoomNumber, StandardId) VALUES
 (7, '302', 3),
 (8, '401', 4);
 
--- ---------- Customer ----------
+-- ---------- Customer (PhoneNumber: endast siffror) ----------
 INSERT INTO Customer (Id, Name, PhoneNumber, Email) VALUES
-(1, 'Anna Lindqvist',  '070-123 45 67', 'anna.lindqvist@example.com'),
-(2, 'Erik Johansson',  '070-234 56 78', 'erik.j@example.com'),
-(3, 'Sara Nilsson',    '073-345 67 89', NULL),
-(4, 'Mohammed Ali',    '076-456 78 90', 'm.ali@example.com'),
-(5, 'Lena Berg',       '070-567 89 01', NULL),
-(6, 'Johan Ek',        '072-678 90 12', 'johan.ek@example.com'),
-(7, 'Fatima Hassan',   '073-789 01 23', 'fatima.h@example.com'),
-(8, 'Oskar Holm',      '070-890 12 34', NULL);
+(1, 'Anna Lindqvist',  '0701234567', 'anna.lindqvist@example.com'),
+(2, 'Erik Johansson',  '0702345678', 'erik.j@example.com'),
+(3, 'Sara Nilsson',    '0733456789', NULL),
+(4, 'Mohammed Ali',    '0764567890', 'm.ali@example.com'),
+(5, 'Lena Berg',       '0705678901', NULL),
+(6, 'Johan Ek',        '0726789012', 'johan.ek@example.com'),
+(7, 'Fatima Hassan',   '0737890123', 'fatima.h@example.com'),
+(8, 'Oskar Holm',      '0708901234', NULL);
 
 -- ---------- Booking ----------
 INSERT INTO Booking (Id, CustomerId, Status, Price) VALUES
@@ -106,4 +106,4 @@ INSERT INTO OptionalBooking (BookingId, OptionalId, BookedTime, GuestCount, Comm
 --   Bokning 13 räknas -> 0 lediga (fullbokat)
 --
 -- Incheckade just nu (brandlista): bokning 8, rum 201, Anna Lindqvist
--- Telefon 070-123 45 67: bokning 1 och 8
+-- Telefon 0701234567: bokning 1 och 8
