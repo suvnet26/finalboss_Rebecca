@@ -1,6 +1,4 @@
-﻿using System.ComponentModel;
-
-class Program
+﻿class Program
 {
     private static readonly RoomService _roomService = new RoomService();
     private static readonly BookingService _bookingService = new BookingService();
@@ -94,6 +92,6 @@ class Program
             if (!addRoom)
                 break;
         }
-        chosenRooms = _bookingService.CountPrice(arrival, departure);
+        decimal totalPrice = _bookingService.CalculatePrice(chosenRooms, arrival, departure);
     }
 }
