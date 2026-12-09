@@ -12,8 +12,8 @@
             Console.WriteLine("Välkommen till hotell Blåklockan!");
             Console.WriteLine("---------------------------------");
             Console.WriteLine("------------- MENY ------------");
-            Console.WriteLine("1.Boka   2.Checka in/ut  3.Avboka    4.Recension");
-
+            Console.WriteLine("1.Boka   2.Checka in/ut  3.Avboka");
+            Console.WriteLine("4.Recension  5.Brandlista  6.Avsluta");
             string choice = ConsoleInputReader.ReadNonEmptyText("Välj: ");
             switch (choice)
             {
@@ -36,6 +36,19 @@
                 case "4":
                     //recension
                     ConsoleInputReader.WaitForAnyKey();
+                    break;
+
+                case "5":
+                    //brandlista
+                    ConsoleInputReader.WaitForAnyKey();
+                    break;
+
+                case "6":
+                    Console.WriteLine("Hej då!");
+                    return;
+
+                default:
+                    Console.WriteLine("Ogiltigt val, försök igen.");
                     break;
             }
         }
