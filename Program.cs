@@ -8,6 +8,7 @@
     {
         while (true)
         {
+            Console.Clear();
             Console.WriteLine("Välkommen till hotell Blåklockan!");
             Console.WriteLine("---------------------------------");
             Console.WriteLine("------------- MENY ------------");
@@ -42,6 +43,8 @@
 
     private static void CreateBooking()
     {
+        Console.Clear();
+        Console.WriteLine("--- Ny bokning ---");
         DateTime arrival = ConsoleInputReader.ReadDateTime("Skriv önskat datum för ankomst: ");
         DateTime departure = ConsoleInputReader.ReadDateTime("Skriv önskat datum för avresa: ");
         List<AvailableStandard> availableStandards; // Avaiting List from service
@@ -55,6 +58,8 @@
             return;
         }
         List<ChosenRoom> chosenRooms = [];
+        Console.WriteLine();
+        Console.WriteLine("--- Lediga rum ---");
         while (true)
         {
             for (int i = 0; i < availableStandards.Count; i++)
@@ -66,11 +71,14 @@
                         + $"{availableStandards[i].FreeRooms} lediga "
                 );
             }
-            int selectRoom = ConsoleInputReader.ReadInt("Ange önskat rum: ");
+            Console.WriteLine();
+            Console.WriteLine("--- Välj rum ---");
+            int selectRoom = ConsoleInputReader.ReadInt("Rumsnummer: ");
             int choice = selectRoom - 1;
             if (choice >= availableStandards.Count || availableStandards[choice].FreeRooms == 0)
             {
                 Console.WriteLine("Du måste välja ett ledigt rum från listan.");
+                ConsoleInputReader.WaitForAnyKey();
                 continue;
             }
             int guests = ConsoleInputReader.ReadInt("Ange antalet gäster i rummet: ");
@@ -93,17 +101,8 @@
             if (!addRoom)
                 break;
         }
-        decimal totalPrice = _bookingService.CalculatePrice(chosenRooms, arrival, departure);
-        Console.WriteLine($"{arrival:yyyy-MM-dd} - {departure:yyyy-MM-dd}");
-        foreach (ChosenRoom room in chosenRooms)
-        {
-            string guestWord = room.GuestCount > 1 ? "gäster" : "gäst";
-            Console.WriteLine(
-                $"{room.Standard.Description} {room.GuestCount} {guestWord} "
-                    + $"{room.Standard.Price} kr/natt."
-            );
-        }
-        Console.WriteLine($"Totalpris: {totalPrice} kr");
+        Console.Clear();
+        PrintConfirmation(chosenRooms, arrival, departure);
         bool continueToBooking = ConsoleInputReader.ReadYesOrNo("Vill du gå vidare och boka?");
         if (!continueToBooking)
         {
@@ -111,6 +110,9 @@
             return;
         }
         int customerId;
+        string name;
+        Console.WriteLine();
+        Console.WriteLine("--- Kunduppgifter ---");
         while (true)
         {
             try
@@ -120,6 +122,7 @@
                 if (customer != null)
                 {
                     customerId = customer.Id;
+                    name = customer.Name;
                     Console.WriteLine($"Kund hittad: {customer.Name}");
                     break;
                 }
@@ -131,8 +134,8 @@
                     if (!correctNumber)
                         continue;
 
-                    Console.WriteLine("Lägg till ny kund:");
-                    string name = ConsoleInputReader.ReadNonEmptyText("Namn: ");
+                    Console.WriteLine("--- Lägg till ny kund ---");
+                    name = ConsoleInputReader.ReadNonEmptyText("För och efternamn: ");
                     string? email = ConsoleInputReader.ReadOptionalText(
                         "Email (kan lämnas tomt): "
                     );
@@ -144,7 +147,34 @@
             catch (ArgumentException ex)
             {
                 Console.WriteLine(ex.Message);
+                ConsoleInputReader.WaitForAnyKey();
             }
         }
+        Console.Clear();
+        int bookingId = _bookingService.CreateBooking(customerId, chosenRooms, arrival, departure);
+        Console.WriteLine("---BOKNINGSBEKRÄFTELSE---");
+        Console.WriteLine($"Bokningsnummer: {bookingId}");
+        Console.WriteLine($"Gäst: {name}");
+        PrintConfirmation(chosenRooms, arrival, departure);
+        Console.WriteLine($"--- Tack för din bokning! ---");
+    }
+
+    private static void PrintConfirmation(
+        List<ChosenRoom> chosenRooms,
+        DateTime arrival,
+        DateTime departure
+    )
+    {
+        decimal totalPrice = _bookingService.CalculatePrice(chosenRooms, arrival, departure);
+        Console.WriteLine($"{arrival:yyyy-MM-dd} - {departure:yyyy-MM-dd}");
+        foreach (ChosenRoom room in chosenRooms)
+        {
+            string guestWord = room.GuestCount > 1 ? "gäster" : "gäst";
+            Console.WriteLine(
+                $"{room.Standard.Description} {room.GuestCount} {guestWord} "
+                    + $"{room.Standard.Price} kr/natt."
+            );
+        }
+        Console.WriteLine($"Totalpris: {totalPrice} kr");
     }
 }

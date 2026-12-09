@@ -75,7 +75,8 @@ internal static class ConsoleInputReader
     //Break to give user time to read
     public static void WaitForAnyKey()
     {
-        Console.WriteLine("---- Press key to continue ----");
+        Console.WriteLine();
+        Console.WriteLine("---- Tryck på valfri tangent för att fortsätta ----");
         Console.ReadKey();
     }
 
