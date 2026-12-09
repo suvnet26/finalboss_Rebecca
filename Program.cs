@@ -93,5 +93,21 @@
                 break;
         }
         decimal totalPrice = _bookingService.CalculatePrice(chosenRooms, arrival, departure);
+        Console.WriteLine($"{arrival:yyyy-MM-dd} - {departure:yyyy-MM-dd}");
+        foreach (ChosenRoom room in chosenRooms)
+        {
+            string guestWord = room.GuestCount > 1 ? "gäster" : "gäst";
+            Console.WriteLine(
+                $"{room.Standard.Description} {room.GuestCount} {guestWord} "
+                    + $"{room.Standard.Price} kr/natt."
+            );
+        }
+        Console.WriteLine($"Totalpris: {totalPrice} kr");
+        bool continueToBooking = ConsoleInputReader.ReadYesOrNo("Vill du gå vidare och boka?");
+        if (!continueToBooking)
+        {
+            Console.WriteLine("Bokningen avbröts.");
+            return;
+        }
     }
 }
