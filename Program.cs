@@ -2,6 +2,7 @@
 {
     private static readonly RoomService _roomService = new RoomService();
     private static readonly BookingService _bookingService = new BookingService();
+    private static readonly CustomerService _customerService = new CustomerService();
 
     public static void Main()
     {
@@ -108,6 +109,42 @@
         {
             Console.WriteLine("Bokningen avbröts.");
             return;
+        }
+        int customerId;
+        while (true)
+        {
+            try
+            {
+                string phoneNumber = ConsoleInputReader.ReadNonEmptyText("Kundens telefonnummer: ");
+                Customer? customer = _customerService.SearchCustomerToBooking(phoneNumber);
+                if (customer != null)
+                {
+                    customerId = customer.Id;
+                    Console.WriteLine($"Kund hittad: {customer.Name}");
+                    break;
+                }
+                else
+                {
+                    bool correctNumber = ConsoleInputReader.ReadYesOrNo(
+                        $"Stämmer numret {phoneNumber}?"
+                    );
+                    if (!correctNumber)
+                        continue;
+
+                    Console.WriteLine("Lägg till ny kund:");
+                    string name = ConsoleInputReader.ReadNonEmptyText("Namn: ");
+                    string? email = ConsoleInputReader.ReadOptionalText(
+                        "Email (kan lämnas tomt): "
+                    );
+
+                    customerId = _customerService.CreateCustomer(name, phoneNumber, email);
+                    break;
+                }
+            }
+            catch (ArgumentException ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
         }
     }
 }
