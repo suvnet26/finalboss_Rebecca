@@ -1,7 +1,9 @@
 ﻿class Program
 {
     private static readonly RoomService _roomService = new RoomService(new RoomRepository());
-    private static readonly BookingService _bookingService = new BookingService();
+    private static readonly BookingService _bookingService = new BookingService(
+        new BookingRepository()
+    );
     private static readonly CustomerService _customerService = new CustomerService();
 
     public static void Main()

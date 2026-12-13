@@ -1,0 +1,10 @@
+public interface IBookingRepository
+{
+    int AddBooking(
+        int customerId,
+        List<ChosenRoom> chosenRooms,
+        DateTime arrival,
+        DateTime departure,
+        decimal price
+    );
+}

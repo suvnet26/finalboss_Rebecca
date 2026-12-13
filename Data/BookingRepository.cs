@@ -1,7 +1,7 @@
 using Dapper;
 using MySqlConnector;
 
-public class BookingRepository
+public class BookingRepository : IBookingRepository
 {
     private readonly string _connectionString = DatabaseConfig.GetConnectionString();
 

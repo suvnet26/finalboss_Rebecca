@@ -1,6 +1,11 @@
 public class BookingService
 {
-    private readonly BookingRepository _bookingRepository = new BookingRepository();
+    private readonly IBookingRepository _bookingRepository;
+
+    public BookingService(IBookingRepository bookingRepository)
+    {
+        _bookingRepository = bookingRepository;
+    }
 
     public decimal CalculatePrice(
         List<ChosenRoom> chosenRooms,
