@@ -1,0 +1,53 @@
+﻿namespace finalboss_Rebecca.Tests;
+
+public class RoomServiceTests
+{
+    [Fact]
+    public void FindAvailableRooms_BookingsOnDifferentNights_ReturnsOneFreeRoom()
+    {
+        //Arrange
+        DateTime arrival = DateTime.Today.AddDays(10);
+        DateTime departure = arrival.AddDays(4);
+        var fake = new FakeRoomRepository
+        {
+            Standards =
+            [
+                new Standard
+                {
+                    Id = 1,
+                    Description = "Enkelrum",
+                    Beds = 1,
+                    Price = 895,
+                    Quantity = 2,
+                },
+            ],
+            BookedPeriods =
+            [
+                new BookedPeriod
+                {
+                    StandardId = 1,
+                    BookedArrival = arrival,
+                    BookedCheckout = arrival.AddDays(1),
+                },
+                new BookedPeriod
+                {
+                    StandardId = 1,
+                    BookedArrival = arrival.AddDays(1),
+                    BookedCheckout = arrival.AddDays(2),
+                },
+                new BookedPeriod
+                {
+                    StandardId = 1,
+                    BookedArrival = arrival.AddDays(2),
+                    BookedCheckout = departure,
+                },
+            ],
+        };
+        var service = new RoomService(fake);
+
+        //Act
+        List<AvailableStandard> availableStandards = service.FindAvailableRooms(arrival, departure);
+        //Assert
+        Assert.Equal(1, availableStandards[0].FreeRooms);
+    }
+}
