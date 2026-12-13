@@ -50,4 +50,17 @@ public class RoomServiceTests
         //Assert
         Assert.Equal(1, availableStandards[0].FreeRooms);
     }
+
+    [Fact]
+    public void FindAvailableRooms_DepartureBeforeArrival_ThrowsArgumentException()
+    {
+        // Arrange
+        DateTime arrival = DateTime.Today.AddDays(10);
+        DateTime departure = arrival.AddDays(-2);
+        var fake = new FakeRoomRepository();
+        var service = new RoomService(fake);
+
+        // Act, Assert
+        Assert.Throws<ArgumentException>(() => service.FindAvailableRooms(arrival, departure));
+    }
 }
