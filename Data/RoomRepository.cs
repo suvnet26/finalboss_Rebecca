@@ -1,7 +1,7 @@
 using Dapper;
 using MySqlConnector;
 
-public class RoomRepository
+public class RoomRepository : IRoomRepository
 {
     private readonly string _connectionString = DatabaseConfig.GetConnectionString();
 
