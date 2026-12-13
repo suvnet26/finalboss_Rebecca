@@ -63,4 +63,47 @@ public class RoomServiceTests
         // Act, Assert
         Assert.Throws<ArgumentException>(() => service.FindAvailableRooms(arrival, departure));
     }
+
+    [Fact]
+    public void FindAvailableRooms_BothRoomsBookedSameNight_ReturnsZeroFreeRooms()
+    {
+        //Arrange
+        DateTime arrival = DateTime.Today.AddDays(10);
+        DateTime departure = arrival.AddDays(4);
+        var fake = new FakeRoomRepository
+        {
+            Standards =
+            [
+                new Standard
+                {
+                    Id = 1,
+                    Description = "Enkelrum",
+                    Beds = 1,
+                    Price = 895,
+                    Quantity = 2,
+                },
+            ],
+            BookedPeriods =
+            [
+                new BookedPeriod
+                {
+                    StandardId = 1,
+                    BookedArrival = arrival,
+                    BookedCheckout = arrival.AddDays(4),
+                },
+                new BookedPeriod
+                {
+                    StandardId = 1,
+                    BookedArrival = arrival,
+                    BookedCheckout = arrival.AddDays(4),
+                },
+            ],
+        };
+        var service = new RoomService(fake);
+
+        //Act
+        List<AvailableStandard> availableStandards = service.FindAvailableRooms(arrival, departure);
+        //Assert
+        Assert.Equal(0, availableStandards[0].FreeRooms);
+    }
 }
