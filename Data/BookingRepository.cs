@@ -52,4 +52,21 @@ public class BookingRepository : IBookingRepository
         transaction.Commit();
         return bookingId;
     }
+
+    public List<TodaysArrival> GetTodaysArrivals(DateTime date)
+    {
+        var sql = """
+            SELECT rtb.Bookingid, rtb.GuestCount, s.Description AS StandardDescription, 
+            rtb.StandardId, c.Name AS CustomerName, rtb.Id AS RoomToBookingId
+            From RoomToBooking rtb
+            JOIN Standard s on rtb.StandardId = s.Id
+            JOIN Booking b on rtb.BookingId = b.Id
+            JOIN Customer c on b.CustomerId = c.Id
+            Where b.Status = 'Confirmed' And rtb.BookedArrival = @date And rtb.CheckIn IS NULL
+            Order by c.Name ASC;
+            """;
+        using var connection = new MySqlConnection(_connectionString);
+        var todaysArrivals = connection.Query<TodaysArrival>(sql, new { date });
+        return todaysArrivals.ToList();
+    }
 }

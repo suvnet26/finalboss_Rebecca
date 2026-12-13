@@ -26,7 +26,8 @@
                     break;
 
                 case "2":
-                    // Checka in/ut
+                    CheckInOrOut();
+
                     ConsoleInputReader.WaitForAnyKey();
                     break;
 
@@ -191,5 +192,35 @@
             );
         }
         Console.WriteLine($"Totalpris: {totalPrice} kr");
+    }
+
+    private static void CheckInOrOut()
+    {
+        string choice = ConsoleInputReader.ReadNonEmptyText("1.Checka in.   2.Checka ut.");
+        if (choice == "1")
+        {
+            CheckIn();
+        }
+    }
+
+    private static void CheckIn()
+    {
+        List<TodaysArrival> todaysArrivals = _bookingService.GetArrivals();
+        if (todaysArrivals.Count == 0)
+        {
+            Console.WriteLine("Det finns inga bokningar att checka in idag");
+            return;
+        }
+        var bookings = todaysArrivals.GroupBy(a => a.BookingId);
+        Console.WriteLine("Gäster som ska checka in idag:");
+        foreach (var booking in bookings)
+        {
+            Console.WriteLine($"Bokning {booking.Key}: {booking.First().CustomerName}");
+            foreach (TodaysArrival room in booking)
+            {
+                string guestWord = room.GuestCount > 1 ? "gäster" : "gäst";
+                Console.WriteLine($"    {room.StandardDescription}, {room.GuestCount} {guestWord}");
+            }
+        }
     }
 }

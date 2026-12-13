@@ -7,7 +7,7 @@ public class RoomRepository : IRoomRepository
 
     public List<BookedPeriod> GetActiveBookings(DateTime arrival, DateTime departure)
     {
-        //Sql Vad vill vi hämta ut
+        //Sql What to get from database
         string sql = """
                SELECT rtb.StandardId, rtb.BookedArrival, rtb.BookedCheckOut
                 FROM RoomToBooking rtb
@@ -22,7 +22,7 @@ public class RoomRepository : IRoomRepository
         using var connection = new MySqlConnection(_connectionString);
         //utför queryt
         var bookings = connection.Query<BookedPeriod>(sql, new { arrival, departure });
-        // retunera till listan
+        // return to list
         return bookings.ToList();
     }
 

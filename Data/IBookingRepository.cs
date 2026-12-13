@@ -7,4 +7,5 @@ public interface IBookingRepository
         DateTime departure,
         decimal price
     );
+    List<TodaysArrival> GetTodaysArrivals(DateTime date);
 }

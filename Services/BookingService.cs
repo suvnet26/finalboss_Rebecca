@@ -40,4 +40,10 @@ public class BookingService
         );
         return bookingId;
     }
+
+    public List<TodaysArrival> GetArrivals()
+    {
+        List<TodaysArrival> todaysArrivals = _bookingRepository.GetTodaysArrivals(DateTime.Today);
+        return todaysArrivals;
+    }
 }
