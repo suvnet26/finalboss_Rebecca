@@ -1,7 +1,9 @@
 ﻿class Program
 {
-    private static readonly RoomService _roomService = new RoomService();
-    private static readonly BookingService _bookingService = new BookingService();
+    private static readonly RoomService _roomService = new RoomService(new RoomRepository());
+    private static readonly BookingService _bookingService = new BookingService(
+        new BookingRepository()
+    );
     private static readonly CustomerService _customerService = new CustomerService();
 
     public static void Main()
@@ -13,7 +15,7 @@
             Console.WriteLine("---------------------------------");
             Console.WriteLine("------------- MENY ------------");
             Console.WriteLine("1.Boka   2.Checka in/ut  3.Avboka");
-            Console.WriteLine("4.Recension  5.Brandlista  6.Avsluta");
+            Console.WriteLine("4.Recension  5.Övrigt  6.Avsluta");
             string choice = ConsoleInputReader.ReadNonEmptyText("Välj: ");
             switch (choice)
             {

@@ -1,6 +1,11 @@
 public class RoomService
 {
-    private readonly RoomRepository _roomRepository = new RoomRepository();
+    private readonly IRoomRepository _roomRepository;
+
+    public RoomService(IRoomRepository roomRepository)
+    {
+        _roomRepository = roomRepository;
+    }
 
     public List<AvailableStandard> FindAvailableRooms(DateTime arrival, DateTime departure)
     {

@@ -1,5 +1,4 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
-
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
@@ -11,6 +10,6 @@
     <PackageReference Include="Dapper" Version="2.1.100" />
     <PackageReference Include="DotNetEnv" Version="3.2.0" />
     <PackageReference Include="MySqlConnector" Version="3.0.0" />
+    <Compile Remove="Tests/**" />
   </ItemGroup>
-
 </Project>
