@@ -57,13 +57,22 @@
         }
     }
 
+    /// <summary>
+    /// Guides the user through creating a new booking: selects dates, picks one or
+    /// more available rooms with guest count, confirms the price, finds or creates
+    /// the customer by phone number, and saves the booking.
+    /// Returns to the menu without saving if the dates are invalid or the user cancels.
+    /// </summary>
     private static void CreateBooking()
     {
         Console.Clear();
+
         Console.WriteLine("--- Ny bokning ---");
         DateTime arrival = ConsoleInputReader.ReadDateTime("Skriv önskat datum för ankomst: ");
         DateTime departure = ConsoleInputReader.ReadDateTime("Skriv önskat datum för avresa: ");
-        List<AvailableStandard> availableStandards; // Avaiting List from service
+
+        // Try call method to find rooms available for selected period
+        List<AvailableStandard> availableStandards;
         try
         {
             availableStandards = _roomService.FindAvailableRooms(arrival, departure);
@@ -73,9 +82,12 @@
             Console.WriteLine(ex.Message);
             return;
         }
+
+        //Get all available rooms and present them to customer
         List<ChosenRoom> chosenRooms = [];
         Console.WriteLine();
         Console.WriteLine("--- Lediga rum ---");
+
         while (true)
         {
             for (int i = 0; i < availableStandards.Count; i++)
@@ -87,16 +99,28 @@
                         + $"{availableStandards[i].FreeRooms} lediga "
                 );
             }
+
+            //Select room to add on booking
             Console.WriteLine();
             Console.WriteLine("--- Välj rum ---");
             int selectRoom = ConsoleInputReader.ReadInt("Rumsnummer: ");
+
+            //Match number to index in list.
             int choice = selectRoom - 1;
-            if (choice >= availableStandards.Count || availableStandards[choice].FreeRooms == 0)
+
+            //Business logic, you can't select room that are fully booked and index must be in range of list
+            if (
+                choice >= availableStandards.Count
+                || choice == 0
+                || availableStandards[choice].FreeRooms == 0
+            )
             {
                 Console.WriteLine("Du måste välja ett ledigt rum från listan.");
                 ConsoleInputReader.WaitForAnyKey();
                 continue;
             }
+
+            //Business logic, you can't book more guests than bed count.
             int guests = ConsoleInputReader.ReadInt("Ange antalet gäster i rummet: ");
             while (guests > availableStandards[choice].Standard.Beds)
             {
@@ -105,6 +129,8 @@
                 );
                 guests = ConsoleInputReader.ReadInt("Ange antalet gäster i rummet: ");
             }
+
+            //Saves room to list that hold all rooms selected for this booking
             chosenRooms.Add(
                 new ChosenRoom
                 {
@@ -112,29 +138,45 @@
                     GuestCount = guests,
                 }
             );
+
+            //Update FreeRooms so no room can be booked twice.
             availableStandards[choice].FreeRooms--;
+
             bool addRoom = ConsoleInputReader.ReadYesOrNo("Vill du lägga till fler rum?");
             if (!addRoom)
                 break;
         }
+
         Console.Clear();
+
+        //Let user see total price and rooms selected before accept booking
         PrintConfirmation(chosenRooms, arrival, departure);
+
         bool continueToBooking = ConsoleInputReader.ReadYesOrNo("Vill du gå vidare och boka?");
+
+        //Go back to menu if user stop booking
         if (!continueToBooking)
         {
             Console.WriteLine("Bokningen avbröts.");
             return;
         }
+
+        //connect customer to booking
         int customerId;
         string name;
+
         Console.WriteLine();
         Console.WriteLine("--- Kunduppgifter ---");
+
         while (true)
         {
             try
             {
+                //Search if customer already exist
                 string phoneNumber = ConsoleInputReader.ReadNonEmptyText("Kundens telefonnummer: ");
                 Customer? customer = _customerService.SearchCustomerToBooking(phoneNumber);
+
+                //Found customer move on to call method for createbooking
                 if (customer != null)
                 {
                     customerId = customer.Id;
@@ -142,20 +184,25 @@
                     Console.WriteLine($"Kund hittad: {customer.Name}");
                     break;
                 }
+                //No customer found, check input before adding new customer
                 else
                 {
                     bool correctNumber = ConsoleInputReader.ReadYesOrNo(
                         $"Stämmer numret {phoneNumber}?"
                     );
+
+                    //Go back to searchcustomer again
                     if (!correctNumber)
                         continue;
 
+                    //Add new customer info
                     Console.WriteLine("--- Lägg till ny kund ---");
-                    name = ConsoleInputReader.ReadNonEmptyText("För och efternamn: ");
+                    name = ConsoleInputReader.ReadNonEmptyText("För- och efternamn: ");
                     string? email = ConsoleInputReader.ReadOptionalText(
                         "Email (kan lämnas tomt): "
                     );
 
+                    //call method for saving customer info and end loop
                     customerId = _customerService.CreateCustomer(name, phoneNumber, email);
                     break;
                 }
@@ -166,23 +213,44 @@
                 ConsoleInputReader.WaitForAnyKey();
             }
         }
+
         Console.Clear();
+
+        //Call method for saving booking created in this method
         int bookingId = _bookingService.CreateBooking(customerId, chosenRooms, arrival, departure);
+
+        //Print out confirmation for user
+        //Reuse method for selected room and dates in booking
         Console.WriteLine("---BOKNINGSBEKRÄFTELSE---");
         Console.WriteLine($"Bokningsnummer: {bookingId}");
         Console.WriteLine($"Gäst: {name}");
+
         PrintConfirmation(chosenRooms, arrival, departure);
+
         Console.WriteLine($"--- Tack för din bokning! ---");
     }
 
+    /// <summary>
+    /// Prints a summary of the booking: dates, each chosen room with
+    /// description, guest count and price per night, and the total price.
+    /// Used both before the user accepts the booking and in the final confirmation.
+    /// </summary>
+    /// <param name="chosenRooms">The rooms selected for this booking.</param>
+    /// <param name="arrival">Arrival date.</param>
+    /// <param name="departure">Departure date. Must be after arrival.</param>
     private static void PrintConfirmation(
         List<ChosenRoom> chosenRooms,
         DateTime arrival,
         DateTime departure
     )
     {
+        //Call method to calculate total price
         decimal totalPrice = _bookingService.CalculatePrice(chosenRooms, arrival, departure);
+
+        //Print out selected dates
         Console.WriteLine($"{arrival:yyyy-MM-dd} - {departure:yyyy-MM-dd}");
+
+        //Print out every specific room and description
         foreach (ChosenRoom room in chosenRooms)
         {
             string guestWord = room.GuestCount > 1 ? "gäster" : "gäst";
@@ -191,36 +259,61 @@
                     + $"{room.Standard.Price} kr/natt."
             );
         }
+
         Console.WriteLine($"Totalpris: {totalPrice} kr");
     }
 
+    /*Method for select checkin or -out
+    */
     private static void CheckInOrOut()
     {
         string choice = ConsoleInputReader.ReadNonEmptyText("1.Checka in.   2.Checka ut.");
+
         if (choice == "1")
         {
             CheckIn();
         }
     }
 
+    /*Method for checkin guest.
+    - first check if there is any booking to check in today
+    TODO - checkout guests that have not been checked out
+    (To avoid testdata with bookings blocking check in when the program is tested by user)
+    - select booking to check in
+    - call method to update checkin on booking
+   */
     private static void CheckIn()
     {
+        //Call method to get list of all bookings with arrival today
         List<TodaysArrival> todaysArrivals = _bookingService.GetArrivals();
+
+        //Go back to menu if no booking is found
         if (todaysArrivals.Count == 0)
         {
             Console.WriteLine("Det finns inga bokningar att checka in idag");
             return;
         }
+
+        //GroupBy BookingId to create a clean list for user
         var bookings = todaysArrivals.GroupBy(a => a.BookingId);
+
         Console.WriteLine("Gäster som ska checka in idag:");
+
         foreach (var booking in bookings)
         {
+            //Print out bookingId and name of customer
             Console.WriteLine($"Bokning {booking.Key}: {booking.First().CustomerName}");
+
+            //Then list all rooms linked to that bookingId
             foreach (TodaysArrival room in booking)
             {
                 string guestWord = room.GuestCount > 1 ? "gäster" : "gäst";
                 Console.WriteLine($"    {room.StandardDescription}, {room.GuestCount} {guestWord}");
             }
         }
+
+        //Select which one to check in and link bookingnumber to match bookingId
+        int bookingNumber = ConsoleInputReader.ReadInt("Bokningsnummer att checka in: ");
+        var choice = todaysArrivals.Where(b => b.BookingId == bookingNumber);
     }
 }
