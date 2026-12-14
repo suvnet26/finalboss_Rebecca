@@ -59,12 +59,15 @@ public class RoomService
             // maxRoomsBookedOneNight will hold the highest count of booking that will
             // occure during the whole period.
             // Compared to room quantity it will determine total rooms available.
+
             int maxRoomsBookedOneNight = 0;
+
             for (DateTime night = arrival; night < departure; night = night.AddDays(1))
             {
                 //Checks every specific night and add bookingcounts to bookedThisNight
                 //Will not count night where BookedCheckout is the same as night because
                 // check out will occur during morning and check in new customer in evening.
+
                 int bookedThisNight = 0;
 
                 foreach (BookedPeriod booking in standardBookings)
@@ -90,7 +93,6 @@ public class RoomService
             );
         }
 
-        //Returns list with rooms available count
         return result;
     }
 }
