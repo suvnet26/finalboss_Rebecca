@@ -83,47 +83,7 @@
             return;
         }
 
-        List<ChosenRoom> chosenRooms = [];
-
-        while (true)
-        {
-            //Get all available rooms and present them to customer
-            ShowAvailableRooms(availableStandards);
-
-            //Select room to add on booking
-            Console.WriteLine();
-            Console.WriteLine("--- Välj rum ---");
-            int selectRoom = ConsoleInputReader.ReadInt("Rumsnummer: ");
-
-            //Match number to index in list.
-            int choice = selectRoom - 1;
-
-            //Business logic, you can't select room that are fully booked.
-            if (choice >= availableStandards.Count || availableStandards[choice].FreeRooms == 0)
-            {
-                Console.WriteLine("Du måste välja ett ledigt rum från listan.");
-                ConsoleInputReader.WaitForAnyKey();
-                continue;
-            }
-            int beds = availableStandards[choice].Standard.Beds;
-            int guests = ReadGuestCount(beds);
-
-            //Saves room to list that hold all rooms selected for this booking
-            chosenRooms.Add(
-                new ChosenRoom
-                {
-                    Standard = availableStandards[choice].Standard,
-                    GuestCount = guests,
-                }
-            );
-
-            //Update FreeRooms so no room can be booked twice.
-            availableStandards[choice].FreeRooms--;
-
-            bool addRoom = ConsoleInputReader.ReadYesOrNo("Vill du lägga till fler rum?");
-            if (!addRoom)
-                break;
-        }
+        List<ChosenRoom> chosenRooms = SelectRooms(availableStandards);
 
         Console.Clear();
 
@@ -320,5 +280,50 @@
             guests = ConsoleInputReader.ReadInt("Ange antalet gäster i rummet: ");
         }
         return guests;
+    }
+
+    private static List<ChosenRoom> SelectRooms(List<AvailableStandard> availableStandards)
+    {
+        List<ChosenRoom> chosenRooms = [];
+        while (true)
+        {
+            //Get all available rooms and present them to customer
+            ShowAvailableRooms(availableStandards);
+
+            //Select room to add on booking
+            Console.WriteLine();
+            Console.WriteLine("--- Välj rum ---");
+            int selectRoom = ConsoleInputReader.ReadInt("Rumsnummer: ");
+
+            //Match number to index in list.
+            int choice = selectRoom - 1;
+
+            //Business logic, you can't select room that are fully booked.
+            if (choice >= availableStandards.Count || availableStandards[choice].FreeRooms == 0)
+            {
+                Console.WriteLine("Du måste välja ett ledigt rum från listan.");
+                ConsoleInputReader.WaitForAnyKey();
+                continue;
+            }
+            int beds = availableStandards[choice].Standard.Beds;
+            int guests = ReadGuestCount(beds);
+
+            //Saves room to list that hold all rooms selected for this booking
+            chosenRooms.Add(
+                new ChosenRoom
+                {
+                    Standard = availableStandards[choice].Standard,
+                    GuestCount = guests,
+                }
+            );
+
+            //Update FreeRooms so no room can be booked twice.
+            availableStandards[choice].FreeRooms--;
+
+            bool addRoom = ConsoleInputReader.ReadYesOrNo("Vill du lägga till fler rum?");
+            if (!addRoom)
+                break;
+        }
+        return chosenRooms;
     }
 }
