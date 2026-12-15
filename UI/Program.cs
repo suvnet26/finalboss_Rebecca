@@ -52,6 +52,7 @@
 
                 default:
                     Console.WriteLine("Ogiltigt val, försök igen.");
+                    ConsoleInputReader.WaitForAnyKey();
                     break;
             }
         }
@@ -80,6 +81,12 @@
         catch (ArgumentException ex)
         {
             Console.WriteLine(ex.Message);
+            return;
+        }
+        bool hasFreeRooms = HasFreeRooms(availableStandards);
+        if (!hasFreeRooms)
+        {
+            Console.WriteLine("Fullbokat, finns inga tillgängliga rum dessa datum");
             return;
         }
 
@@ -266,6 +273,13 @@
 
             //Update FreeRooms so no room can be booked twice.
             availableStandards[choice].FreeRooms--;
+            bool hasFreeRooms = HasFreeRooms(availableStandards);
+            if (!hasFreeRooms)
+            {
+                Console.WriteLine("Fullbokat, du har valt det sista lediga rummet.");
+                ConsoleInputReader.WaitForAnyKey();
+                break;
+            }
 
             bool addRoom = ConsoleInputReader.ReadYesOrNo("Vill du lägga till fler rum?");
             if (!addRoom)
@@ -293,6 +307,7 @@
                 if (customer != null)
                 {
                     Console.WriteLine($"Kund hittad: {customer.Name}");
+                    ConsoleInputReader.WaitForAnyKey();
                     return customer;
                 }
                 //No customer found, check input before adding new customer
@@ -330,5 +345,11 @@
                 ConsoleInputReader.WaitForAnyKey();
             }
         }
+    }
+
+    private static bool HasFreeRooms(List<AvailableStandard> availableStandards)
+    {
+        bool hasFreeRooms = availableStandards.Any(r => r.FreeRooms > 0);
+        return hasFreeRooms;
     }
 }
