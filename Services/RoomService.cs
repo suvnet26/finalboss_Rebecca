@@ -20,15 +20,7 @@ public class RoomService
     /// or if arrival is before today</exception>
     public List<AvailableStandard> FindAvailableRooms(DateTime arrival, DateTime departure)
     {
-        if (arrival < DateTime.Today)
-        {
-            throw new ArgumentException("Ankomstdatum kan inte vara bakåt i tiden.");
-        }
-
-        if (departure <= arrival)
-        {
-            throw new ArgumentException("Avresa måste vara efter ankomst");
-        }
+        Guard.CheckBookingDates(arrival, departure);
 
         List<Standard> standards = _roomRepository.GetStandards();
         List<BookedPeriod> bookings = _roomRepository.GetActiveBookings(arrival, departure);
