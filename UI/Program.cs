@@ -83,22 +83,12 @@
             return;
         }
 
-        //Get all available rooms and present them to customer
         List<ChosenRoom> chosenRooms = [];
-        Console.WriteLine();
-        Console.WriteLine("--- Lediga rum ---");
 
         while (true)
         {
-            for (int i = 0; i < availableStandards.Count; i++)
-            {
-                Console.WriteLine(
-                    $"{i + 1}. {availableStandards[i].Standard.Description} "
-                        + $"{availableStandards[i].Standard.Beds} bäddar "
-                        + $"{availableStandards[i].Standard.Price} kr/natt "
-                        + $"{availableStandards[i].FreeRooms} lediga "
-                );
-            }
+            //Get all available rooms and present them to customer
+            ShowAvailableRooms(availableStandards);
 
             //Select room to add on booking
             Console.WriteLine();
@@ -108,27 +98,15 @@
             //Match number to index in list.
             int choice = selectRoom - 1;
 
-            //Business logic, you can't select room that are fully booked and index must be in range of list
-            if (
-                choice >= availableStandards.Count
-                || choice == 0
-                || availableStandards[choice].FreeRooms == 0
-            )
+            //Business logic, you can't select room that are fully booked.
+            if (choice >= availableStandards.Count || availableStandards[choice].FreeRooms == 0)
             {
                 Console.WriteLine("Du måste välja ett ledigt rum från listan.");
                 ConsoleInputReader.WaitForAnyKey();
                 continue;
             }
-
-            //Business logic, you can't book more guests than bed count.
-            int guests = ConsoleInputReader.ReadInt("Ange antalet gäster i rummet: ");
-            while (guests > availableStandards[choice].Standard.Beds)
-            {
-                Console.WriteLine(
-                    $"Rummet kan inte ha mer än {availableStandards[choice].Standard.Beds} gäster."
-                );
-                guests = ConsoleInputReader.ReadInt("Ange antalet gäster i rummet: ");
-            }
+            int beds = availableStandards[choice].Standard.Beds;
+            int guests = ReadGuestCount(beds);
 
             //Saves room to list that hold all rooms selected for this booking
             chosenRooms.Add(
@@ -315,5 +293,32 @@
         //Select which one to check in and link bookingnumber to match bookingId
         int bookingNumber = ConsoleInputReader.ReadInt("Bokningsnummer att checka in: ");
         var choice = todaysArrivals.Where(b => b.BookingId == bookingNumber);
+    }
+
+    private static void ShowAvailableRooms(List<AvailableStandard> availableStandards)
+    {
+        Console.WriteLine();
+        Console.WriteLine("--- Lediga rum ---");
+        for (int i = 0; i < availableStandards.Count; i++)
+        {
+            Console.WriteLine(
+                $"{i + 1}. {availableStandards[i].Standard.Description} "
+                    + $"{availableStandards[i].Standard.Beds} bäddar "
+                    + $"{availableStandards[i].Standard.Price} kr/natt "
+                    + $"{availableStandards[i].FreeRooms} lediga "
+            );
+        }
+    }
+
+    private static int ReadGuestCount(int beds)
+    {
+        //Business logic, you can't book more guests than bed count
+        int guests = ConsoleInputReader.ReadInt("Ange antalet gäster i rummet: ");
+        while (guests > beds)
+        {
+            Console.WriteLine($"Rummet kan inte ha mer än {beds} gäster.");
+            guests = ConsoleInputReader.ReadInt("Ange antalet gäster i rummet: ");
+        }
+        return guests;
     }
 }
