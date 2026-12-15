@@ -98,70 +98,17 @@
             Console.WriteLine("Bokningen avbröts.");
             return;
         }
-
-        //connect customer to booking
-        int customerId;
-        string name;
-
-        Console.WriteLine();
-        Console.WriteLine("--- Kunduppgifter ---");
-
-        while (true)
-        {
-            try
-            {
-                //Search if customer already exist
-                string phoneNumber = ConsoleInputReader.ReadNonEmptyText("Kundens telefonnummer: ");
-                Customer? customer = _customerService.SearchCustomerToBooking(phoneNumber);
-
-                //Found customer move on to call method for createbooking
-                if (customer != null)
-                {
-                    customerId = customer.Id;
-                    name = customer.Name;
-                    Console.WriteLine($"Kund hittad: {customer.Name}");
-                    break;
-                }
-                //No customer found, check input before adding new customer
-                else
-                {
-                    bool correctNumber = ConsoleInputReader.ReadYesOrNo(
-                        $"Stämmer numret {phoneNumber}?"
-                    );
-
-                    //Go back to searchcustomer again
-                    if (!correctNumber)
-                        continue;
-
-                    //Add new customer info
-                    Console.WriteLine("--- Lägg till ny kund ---");
-                    name = ConsoleInputReader.ReadNonEmptyText("För- och efternamn: ");
-                    string? email = ConsoleInputReader.ReadOptionalText(
-                        "Email (kan lämnas tomt): "
-                    );
-
-                    //call method for saving customer info and end loop
-                    customerId = _customerService.CreateCustomer(name, phoneNumber, email);
-                    break;
-                }
-            }
-            catch (ArgumentException ex)
-            {
-                Console.WriteLine(ex.Message);
-                ConsoleInputReader.WaitForAnyKey();
-            }
-        }
-
+        Customer customer = AddCustomerToBooking();
         Console.Clear();
 
         //Call method for saving booking created in this method
-        int bookingId = _bookingService.CreateBooking(customerId, chosenRooms, arrival, departure);
+        int bookingId = _bookingService.CreateBooking(customer.Id, chosenRooms, arrival, departure);
 
         //Print out confirmation for user
         //Reuse method for selected room and dates in booking
         Console.WriteLine("---BOKNINGSBEKRÄFTELSE---");
         Console.WriteLine($"Bokningsnummer: {bookingId}");
-        Console.WriteLine($"Gäst: {name}");
+        Console.WriteLine($"Gäst: {customer.Name}");
 
         PrintConfirmation(chosenRooms, arrival, departure);
 
@@ -325,5 +272,63 @@
                 break;
         }
         return chosenRooms;
+    }
+
+    private static Customer AddCustomerToBooking()
+    {
+        //connect customer to booking
+
+        Console.WriteLine();
+        Console.WriteLine("--- Kunduppgifter ---");
+
+        while (true)
+        {
+            try
+            {
+                //Search if customer already exist
+                string phoneNumber = ConsoleInputReader.ReadNonEmptyText("Kundens telefonnummer: ");
+                Customer? customer = _customerService.SearchCustomerToBooking(phoneNumber);
+
+                //Found customer move on to call method for createbooking
+                if (customer != null)
+                {
+                    Console.WriteLine($"Kund hittad: {customer.Name}");
+                    return customer;
+                }
+                //No customer found, check input before adding new customer
+                else
+                {
+                    bool correctNumber = ConsoleInputReader.ReadYesOrNo(
+                        $"Stämmer numret {phoneNumber}?"
+                    );
+
+                    //Go back to searchcustomer again
+                    if (!correctNumber)
+                        continue;
+
+                    //Add new customer info
+                    Console.WriteLine("--- Lägg till ny kund ---");
+                    string name = ConsoleInputReader.ReadNonEmptyText("För- och efternamn: ");
+                    string? email = ConsoleInputReader.ReadOptionalText(
+                        "Email (kan lämnas tomt): "
+                    );
+
+                    //call method for saving customer info and end loop
+                    int customerId = _customerService.CreateCustomer(name, phoneNumber, email);
+                    return new Customer
+                    {
+                        Id = customerId,
+                        Name = name,
+                        PhoneNumber = phoneNumber,
+                        Email = email,
+                    };
+                }
+            }
+            catch (ArgumentException ex)
+            {
+                Console.WriteLine(ex.Message);
+                ConsoleInputReader.WaitForAnyKey();
+            }
+        }
     }
 }
