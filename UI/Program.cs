@@ -206,7 +206,22 @@
 
         //Select which one to check in and link bookingnumber to match bookingId
         int bookingNumber = ConsoleInputReader.ReadInt("Bokningsnummer att checka in: ");
-        var choice = todaysArrivals.Where(b => b.BookingId == bookingNumber);
+
+        while (!todaysArrivals.Any(b => b.BookingId == bookingNumber))
+        {
+            Console.WriteLine(
+                $"{bookingNumber} går inte att hitta, se till att välja ett från listan."
+            );
+            bookingNumber = ConsoleInputReader.ReadInt("Bokningsnummer: ");
+        }
+
+        List<TodaysArrival> selectedRooms = todaysArrivals
+            .Where(b => b.BookingId == bookingNumber)
+            .ToList();
+
+        List<string> roomNumber = _bookingService.CheckInBooking(selectedRooms);
+        Console.WriteLine($"Bokning {bookingNumber} är nu incheckad.");
+        Console.WriteLine($"Rumsnummer: {string.Join(", ", roomNumber)}");
     }
 
     private static void ShowAvailableRooms(List<AvailableStandard> availableStandards)

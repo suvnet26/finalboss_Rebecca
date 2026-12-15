@@ -69,4 +69,46 @@ public class BookingRepository : IBookingRepository
         var todaysArrivals = connection.Query<TodaysArrival>(sql, new { date });
         return todaysArrivals.ToList();
     }
+
+    public List<string> CheckInAndAssaginRooms(List<TodaysArrival> selectedRooms)
+    {
+        List<string> roomNumbers = [];
+        using var connection = new MySqlConnection(_connectionString);
+        foreach (TodaysArrival selectedRoom in selectedRooms)
+        {
+            var sqlRoom = """
+                SELECT Room.Id, Room.RoomNumber From Room
+                WHERE Room.Id NOT IN (
+                SELECT RoomToBooking.RoomId
+                FROM RoomToBooking
+                WHERE RoomToBooking.RoomId IS NOT NULL
+                AND RoomToBooking.CheckIn IS NOT NULL
+                AND RoomToBooking.CheckOut IS NULL
+                )
+                AND Room.StandardId = @standardId
+                LIMIT 1
+                """;
+            Room? room = connection.QueryFirstOrDefault<Room>(
+                sqlRoom,
+                new { standardId = selectedRoom.StandardId }
+            );
+            if (room == null)
+            {
+                throw new InvalidOperationException("Det finns inget ledigt rum av rätt standard.");
+            }
+
+            var sqlCheckIn = """
+                UPDATE RoomToBooking 
+                SET CheckIn = NOW(), RoomId = @roomId
+                WHERE Id = @roomToBookingId;
+
+                """;
+            connection.Execute(
+                sqlCheckIn,
+                new { roomId = room.Id, roomToBookingId = selectedRoom.RoomToBookingId }
+            );
+            roomNumbers.Add(room.RoomNumber);
+        }
+        return roomNumbers;
+    }
 }

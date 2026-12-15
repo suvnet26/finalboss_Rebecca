@@ -8,4 +8,5 @@ public interface IBookingRepository
         decimal price
     );
     List<TodaysArrival> GetTodaysArrivals(DateTime date);
+    public List<string> CheckInAndAssaginRooms(List<TodaysArrival> selectedRooms);
 }

@@ -46,4 +46,10 @@ public class BookingService
         List<TodaysArrival> todaysArrivals = _bookingRepository.GetTodaysArrivals(DateTime.Today);
         return todaysArrivals;
     }
+
+    public List<string> CheckInBooking(List<TodaysArrival> selectedRooms)
+    {
+        List<string> roomNumber = _bookingRepository.CheckInAndAssaginRooms(selectedRooms);
+        return roomNumber;
+    }
 }
