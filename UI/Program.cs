@@ -38,7 +38,7 @@
                     break;
 
                 case "3":
-                    //Avboka
+                    _bookingMenu.CancelBooking();
                     ConsoleInputReader.WaitForAnyKey();
                     break;
 

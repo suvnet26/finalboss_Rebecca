@@ -63,4 +63,10 @@ public class BookingService
     {
         _bookingRepository.CheckOutBooking(bookingId);
     }
+
+    public List<BookedRoom> GetCancellableBookings()
+    {
+        List<BookedRoom> cancellable = _bookingRepository.GetCancellableBookings(DateTime.Today);
+        return cancellable;
+    }
 }

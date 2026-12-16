@@ -27,4 +27,9 @@ public class FakeBookingRepository : IBookingRepository
     }
 
     public void CheckOutBooking(int bookingId) { }
+
+    public List<BookedRoom> GetCancellableBookings(DateTime date)
+    {
+        return [];
+    }
 }

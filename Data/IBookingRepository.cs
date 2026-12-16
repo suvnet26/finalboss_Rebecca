@@ -11,4 +11,5 @@ public interface IBookingRepository
     List<BookedRoom> GetCheckedInRooms();
     List<string> CheckInAndAssignRooms(List<BookedRoom> selectedRooms);
     void CheckOutBooking(int bookingId);
+    List<BookedRoom> GetCancellableBookings(DateTime date);
 }

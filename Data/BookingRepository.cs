@@ -151,4 +151,23 @@ public class BookingRepository : IBookingRepository
             """;
         connection.Execute(sql, new { bookingId });
     }
+
+    public List<BookedRoom> GetCancellableBookings(DateTime date)
+    {
+        var sql = """
+            SELECT rtb.Bookingid, rtb.GuestCount, s.Description AS StandardDescription, 
+            rtb.StandardId, c.Name AS CustomerName, rtb.Id AS RoomToBookingId,
+            rtb.BookedArrival, rtb.BookedCheckOut
+            From RoomToBooking rtb
+            JOIN Standard s on rtb.StandardId = s.Id
+            JOIN Booking b on rtb.BookingId = b.Id
+            JOIN Customer c on b.CustomerId = c.Id
+            Where b.Status = 'Confirmed' And rtb.BookedArrival > @date And rtb.CheckIn IS NULL
+            Order by c.Name ASC;
+            """;
+        using var connection = new MySqlConnection(_connectionString);
+
+        var cancellableBookings = connection.Query<BookedRoom>(sql, new { date });
+        return cancellableBookings.ToList();
+    }
 }

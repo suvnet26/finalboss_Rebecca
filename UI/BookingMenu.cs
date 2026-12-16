@@ -256,4 +256,30 @@ class BookingMenu
 
         Console.WriteLine($"Totalpris: {totalPrice} kr");
     }
+
+    public void CancelBooking()
+    {
+        Console.Clear();
+        Console.WriteLine("--- Avbokning ---");
+        List<BookedRoom> cancellableBookings = _bookingService.GetCancellableBookings();
+        //Go back to menu if no booking is found
+        if (cancellableBookings.Count == 0)
+        {
+            Console.WriteLine("Det finns inga bokningar att avboka.");
+            return;
+        }
+
+        BookingListHelper.ShowBookings(cancellableBookings);
+        int bookingNumber = BookingListHelper.ReadBookingNumber(cancellableBookings);
+        bool cancell = ConsoleInputReader.ReadYesOrNo(
+            $"Vill du avboka bokning nummer {bookingNumber}? "
+        );
+        if (!cancell)
+        {
+            Console.WriteLine($"Bokning {bookingNumber} är fortsatt aktiv.");
+            return;
+        }
+
+        _bookingService.CancellBooking(bookingNumber);
+    }
 }
