@@ -40,4 +40,16 @@ public class BookingService
         );
         return bookingId;
     }
+
+    public List<BookedRoom> GetArrivals()
+    {
+        List<BookedRoom> todaysArrivals = _bookingRepository.GetTodaysArrivals(DateTime.Today);
+        return todaysArrivals;
+    }
+
+    public List<string> CheckInBooking(List<BookedRoom> selectedRooms)
+    {
+        List<string> roomNumber = _bookingRepository.CheckInAndAssignRooms(selectedRooms);
+        return roomNumber;
+    }
 }

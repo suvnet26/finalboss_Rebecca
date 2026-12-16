@@ -51,13 +51,13 @@ internal static class ConsoleInputReader
         while (true)
         {
             string text = ReadLine(prompt);
-            bool ok = int.TryParse(text, out int number);
+            int.TryParse(text, out int number);
             if (number > 0)
             {
                 return number;
             }
 
-            Console.WriteLine("Du måste välja minst 1");
+            Console.WriteLine("Du måste ange ett nummer som är minst 1.");
         }
     }
 
