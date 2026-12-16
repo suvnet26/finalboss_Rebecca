@@ -159,15 +159,35 @@
     */
     private static void CheckInOrOut()
     {
-        Console.Clear();
-        Console.WriteLine("--- Check in/ut ---");
-
-        Console.WriteLine("1.Checka in.   2.Checka ut.");
-        string choice = ConsoleInputReader.ReadNonEmptyText("Välj: ");
-
-        if (choice == "1")
+        while (true)
         {
-            CheckIn();
+            Console.Clear();
+            Console.WriteLine("--- Checka in/ut ---");
+
+            Console.WriteLine("1.Checka in   2.Checka ut  3.Tillbaka till huvudmenyn");
+            string choice = ConsoleInputReader.ReadNonEmptyText("Välj: ");
+            switch (choice)
+            {
+                case "1":
+
+                    CheckIn();
+                    return;
+
+                case "2":
+
+                    CheckOut();
+                    return;
+
+                case "3":
+
+                    return;
+
+                default:
+
+                    Console.WriteLine("Ogiltigt val, försök igen.");
+                    ConsoleInputReader.WaitForAnyKey();
+                    break;
+            }
         }
     }
 
@@ -198,15 +218,7 @@
         ShowBookings(todaysArrivals);
 
         //Select which one to check in and link bookingnumber to match bookingId
-        int bookingNumber = ConsoleInputReader.ReadInt("Bokningsnummer att checka in: ");
-
-        while (!todaysArrivals.Any(b => b.BookingId == bookingNumber))
-        {
-            Console.WriteLine(
-                $"{bookingNumber} går inte att hitta, se till att välja ett från listan."
-            );
-            bookingNumber = ConsoleInputReader.ReadInt("Bokningsnummer: ");
-        }
+        int bookingNumber = ReadBookingNumber(todaysArrivals);
 
         List<BookedRoom> selectedRooms = todaysArrivals
             .Where(b => b.BookingId == bookingNumber)
@@ -214,9 +226,9 @@
 
         try
         {
-            List<string> roomNumber = _bookingService.CheckInBooking(selectedRooms);
+            List<string> roomNumbers = _bookingService.CheckInBooking(selectedRooms);
             Console.WriteLine($"Bokning {bookingNumber} är nu incheckad.");
-            Console.WriteLine($"Rumsnummer: {string.Join(", ", roomNumber)}");
+            Console.WriteLine($"Rumsnummer: {string.Join(", ", roomNumbers)}");
         }
         catch (InvalidOperationException ex)
         {
@@ -385,5 +397,25 @@
                 Console.WriteLine($"    {room.StandardDescription}, {room.GuestCount} {guestWord}");
             }
         }
+    }
+
+    private static void CheckOut()
+    {
+        Console.WriteLine("Utcheckning är inte klar än.");
+    }
+
+    private static int ReadBookingNumber(List<BookedRoom> bookedRooms)
+    {
+        int bookingNumber = ConsoleInputReader.ReadInt("Ange bokningsnummer: ");
+
+        while (!bookedRooms.Any(b => b.BookingId == bookingNumber))
+        {
+            Console.WriteLine(
+                $"{bookingNumber} går inte att hitta, se till att välja ett från listan."
+            );
+            bookingNumber = ConsoleInputReader.ReadInt("Ange bokningsnummer: ");
+        }
+
+        return bookingNumber;
     }
 }
