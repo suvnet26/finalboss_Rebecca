@@ -57,7 +57,8 @@ public class BookingRepository : IBookingRepository
     {
         var sql = """
             SELECT rtb.Bookingid, rtb.GuestCount, s.Description AS StandardDescription, 
-            rtb.StandardId, c.Name AS CustomerName, rtb.Id AS RoomToBookingId, rtb.BookedCheckOut
+            rtb.StandardId, c.Name AS CustomerName, rtb.Id AS RoomToBookingId, 
+            rtb.BookedCheckOut, rtb.BookedArrival
             From RoomToBooking rtb
             JOIN Standard s on rtb.StandardId = s.Id
             JOIN Booking b on rtb.BookingId = b.Id
@@ -75,7 +76,8 @@ public class BookingRepository : IBookingRepository
     {
         var sql = """
             SELECT rtb.Bookingid, rtb.GuestCount, s.Description AS StandardDescription, 
-            rtb.StandardId, c.Name AS CustomerName, rtb.Id AS RoomToBookingId, rtb.BookedCheckout
+            rtb.StandardId, c.Name AS CustomerName, rtb.Id AS RoomToBookingId, 
+            rtb.BookedCheckout, rtb.BookedArrival
             From RoomToBooking rtb
             JOIN Standard s on rtb.StandardId = s.Id
             JOIN Booking b on rtb.BookingId = b.Id
@@ -148,6 +150,38 @@ public class BookingRepository : IBookingRepository
             UPDATE RoomToBooking
             SET CheckOut = NOW()
             WHERE BookingId = @bookingId AND Checkin IS NOT NULL AND CheckOut IS NULL
+            """;
+        connection.Execute(sql, new { bookingId });
+    }
+
+    public List<BookedRoom> GetCancellableBookings(DateTime date)
+    {
+        var sql = """
+            SELECT rtb.Bookingid, rtb.GuestCount, s.Description AS StandardDescription, 
+            rtb.StandardId, c.Name AS CustomerName, rtb.Id AS RoomToBookingId,
+            rtb.BookedArrival, rtb.BookedCheckOut
+            From RoomToBooking rtb
+            JOIN Standard s on rtb.StandardId = s.Id
+            JOIN Booking b on rtb.BookingId = b.Id
+            JOIN Customer c on b.CustomerId = c.Id
+            Where b.Status = 'Confirmed' And rtb.BookedArrival >= @date And rtb.CheckIn IS NULL
+            Order by c.Name ASC;
+            """;
+        using var connection = new MySqlConnection(_connectionString);
+
+        var cancellableBookings = connection.Query<BookedRoom>(sql, new { date });
+        return cancellableBookings.ToList();
+    }
+
+    public void CancellBooking(int bookingId)
+    {
+        using var connection = new MySqlConnection(_connectionString);
+
+        var sql = """
+            UPDATE Booking
+            SET Status = 'Cancelled'
+            WHERE Id = @bookingId 
+            AND Status = 'Confirmed'
             """;
         connection.Execute(sql, new { bookingId });
     }
