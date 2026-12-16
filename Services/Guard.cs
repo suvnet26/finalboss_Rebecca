@@ -20,4 +20,18 @@ public static class Guard
             throw new ArgumentException("Avresa måste vara efter ankomst");
         }
     }
+
+    public static void CheckReview(int rating, string comment)
+    {
+        if (rating < 1 || rating > 5)
+        {
+            throw new ArgumentException("Betyget måste vara mellan 1 och 5.");
+        }
+
+        //Comment is VARCHAR(500) in the database
+        if (comment.Length > 500)
+        {
+            throw new ArgumentException("Kommentaren får vara max 500 tecken.");
+        }
+    }
 }
