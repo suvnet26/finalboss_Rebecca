@@ -16,8 +16,15 @@ public class FakeBookingRepository : IBookingRepository
         return [];
     }
 
+    public List<BookedRoom> GetCheckedInRooms()
+    {
+        return [];
+    }
+
     public List<string> CheckInAndAssignRooms(List<BookedRoom> selectedRooms)
     {
         return [];
     }
+
+    public void CheckOutBooking(int bookingId) { }
 }

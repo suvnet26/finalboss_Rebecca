@@ -47,9 +47,20 @@ public class BookingService
         return todaysArrivals;
     }
 
+    public List<BookedRoom> GetCheckedInRooms()
+    {
+        List<BookedRoom> checkedInRooms = _bookingRepository.GetCheckedInRooms();
+        return checkedInRooms;
+    }
+
     public List<string> CheckInBooking(List<BookedRoom> selectedRooms)
     {
         List<string> roomNumber = _bookingRepository.CheckInAndAssignRooms(selectedRooms);
         return roomNumber;
+    }
+
+    public void CheckOutBooking(int bookingId)
+    {
+        _bookingRepository.CheckOutBooking(bookingId);
     }
 }

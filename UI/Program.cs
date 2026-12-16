@@ -388,7 +388,10 @@
         foreach (var booking in bookings)
         {
             //Print out bookingId and name of customer
-            Console.WriteLine($"Bokning {booking.Key}: {booking.First().CustomerName}");
+            Console.WriteLine(
+                $"Bokning {booking.Key}: {booking.First().CustomerName}, "
+                    + $"planerad avresa {booking.First().BookedCheckout:yyyy-MM-dd}"
+            );
 
             //Then list all rooms linked to that bookingId
             foreach (BookedRoom room in booking)
@@ -401,7 +404,23 @@
 
     private static void CheckOut()
     {
-        Console.WriteLine("Utcheckning är inte klar än.");
+        Console.Clear();
+        Console.WriteLine("--- Checka ut ---");
+
+        List<BookedRoom> checkedInRooms = _bookingService.GetCheckedInRooms();
+
+        //Go back to menu if no booking is found
+        if (checkedInRooms.Count == 0)
+        {
+            Console.WriteLine("Det finns inga incheckade bokningar.");
+            return;
+        }
+
+        ShowBookings(checkedInRooms);
+        int bookingNumber = ReadBookingNumber(checkedInRooms);
+
+        _bookingService.CheckOutBooking(bookingNumber);
+        Console.WriteLine($"{bookingNumber} är nu utcheckad.");
     }
 
     private static int ReadBookingNumber(List<BookedRoom> bookedRooms)

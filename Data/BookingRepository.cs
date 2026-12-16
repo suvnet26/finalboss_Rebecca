@@ -57,7 +57,7 @@ public class BookingRepository : IBookingRepository
     {
         var sql = """
             SELECT rtb.Bookingid, rtb.GuestCount, s.Description AS StandardDescription, 
-            rtb.StandardId, c.Name AS CustomerName, rtb.Id AS RoomToBookingId
+            rtb.StandardId, c.Name AS CustomerName, rtb.Id AS RoomToBookingId, rtb.BookedCheckOut
             From RoomToBooking rtb
             JOIN Standard s on rtb.StandardId = s.Id
             JOIN Booking b on rtb.BookingId = b.Id
@@ -69,6 +69,24 @@ public class BookingRepository : IBookingRepository
 
         var todaysArrivals = connection.Query<BookedRoom>(sql, new { date });
         return todaysArrivals.ToList();
+    }
+
+    public List<BookedRoom> GetCheckedInRooms()
+    {
+        var sql = """
+            SELECT rtb.Bookingid, rtb.GuestCount, s.Description AS StandardDescription, 
+            rtb.StandardId, c.Name AS CustomerName, rtb.Id AS RoomToBookingId, rtb.BookedCheckout
+            From RoomToBooking rtb
+            JOIN Standard s on rtb.StandardId = s.Id
+            JOIN Booking b on rtb.BookingId = b.Id
+            JOIN Customer c on b.CustomerId = c.Id
+            Where rtb.CheckIn IS NOT NULL AND rtb.CheckOut IS NULL
+            Order by c.Name ASC;
+            """;
+        using var connection = new MySqlConnection(_connectionString);
+
+        var checkedInRooms = connection.Query<BookedRoom>(sql);
+        return checkedInRooms.ToList();
     }
 
     public List<string> CheckInAndAssignRooms(List<BookedRoom> selectedRooms)
@@ -120,5 +138,17 @@ public class BookingRepository : IBookingRepository
 
         transaction.Commit();
         return roomNumbers;
+    }
+
+    public void CheckOutBooking(int bookingId)
+    {
+        using var connection = new MySqlConnection(_connectionString);
+
+        var sql = """
+            UPDATE RoomToBooking
+            SET CheckOut = NOW()
+            WHERE BookingId = @bookingId AND Checkin IS NOT NULL AND CheckOut IS NULL
+            """;
+        connection.Execute(sql, new { bookingId });
     }
 }
