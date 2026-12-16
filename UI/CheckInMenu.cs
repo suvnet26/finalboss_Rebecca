@@ -64,10 +64,10 @@ class CheckInMenu
 
         Console.WriteLine("Gäster som ska checka in idag:");
 
-        ShowBookings(todaysArrivals);
+        BookingListHelper.ShowBookings(todaysArrivals);
 
         //Select which one to check in and link bookingnumber to match bookingId
-        int bookingNumber = ReadBookingNumber(todaysArrivals);
+        int bookingNumber = BookingListHelper.ReadBookingNumber(todaysArrivals);
 
         List<BookedRoom> selectedRooms = todaysArrivals
             .Where(b => b.BookingId == bookingNumber)
@@ -99,47 +99,10 @@ class CheckInMenu
             return;
         }
 
-        ShowBookings(checkedInRooms);
-        int bookingNumber = ReadBookingNumber(checkedInRooms);
+        BookingListHelper.ShowBookings(checkedInRooms);
+        int bookingNumber = BookingListHelper.ReadBookingNumber(checkedInRooms);
 
         _bookingService.CheckOutBooking(bookingNumber);
         Console.WriteLine($"Bokning {bookingNumber} är nu utcheckad.");
-    }
-
-    private void ShowBookings(List<BookedRoom> bookedRooms)
-    {
-        //GroupBy BookingId to create a clean list for user
-        var bookings = bookedRooms.GroupBy(a => a.BookingId);
-
-        foreach (var booking in bookings)
-        {
-            //Print out bookingId and name of customer
-            Console.WriteLine(
-                $"Bokning {booking.Key}: {booking.First().CustomerName}, "
-                    + $"planerad avresa {booking.First().BookedCheckout:yyyy-MM-dd}"
-            );
-
-            //Then list all rooms linked to that bookingId
-            foreach (BookedRoom room in booking)
-            {
-                string guestWord = room.GuestCount > 1 ? "gäster" : "gäst";
-                Console.WriteLine($"    {room.StandardDescription}, {room.GuestCount} {guestWord}");
-            }
-        }
-    }
-
-    private int ReadBookingNumber(List<BookedRoom> bookedRooms)
-    {
-        int bookingNumber = ConsoleInputReader.ReadInt("Ange bokningsnummer: ");
-
-        while (!bookedRooms.Any(b => b.BookingId == bookingNumber))
-        {
-            Console.WriteLine(
-                $"{bookingNumber} går inte att hitta, se till att välja ett från listan."
-            );
-            bookingNumber = ConsoleInputReader.ReadInt("Ange bokningsnummer: ");
-        }
-
-        return bookingNumber;
     }
 }
