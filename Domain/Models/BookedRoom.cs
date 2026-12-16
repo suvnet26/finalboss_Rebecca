@@ -9,4 +9,5 @@ public class BookedRoom
     public int GuestCount { get; set; }
     public DateTime BookedCheckout { get; set; }
     public DateTime BookedArrival { get; set; }
+    public string RoomNumber { get; set; } = "";
 }

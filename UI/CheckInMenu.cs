@@ -105,4 +105,32 @@ class CheckInMenu
         _bookingService.CheckOutBooking(bookingNumber);
         Console.WriteLine($"Bokning {bookingNumber} är nu utcheckad.");
     }
+
+    public void ShowFireList()
+    {
+        Console.Clear();
+        Console.WriteLine("--- Brandlista ---");
+        List<BookedRoom> checkedInGuests = _bookingService.GetCheckedInRooms();
+
+        //Go back to menu if no booking is found
+        if (checkedInGuests.Count == 0)
+        {
+            Console.WriteLine("Det finns inga incheckade gäster.");
+            return;
+        }
+
+        foreach (BookedRoom checkedIn in checkedInGuests.OrderBy(r => r.RoomNumber))
+        {
+            Console.WriteLine();
+            Console.WriteLine(
+                $"Rumsnummer: {checkedIn.RoomNumber}, "
+                    + $"Bokare: {checkedIn.CustomerName}, Antal i rummet: {checkedIn.GuestCount}."
+            );
+        }
+
+        int totalGuests = checkedInGuests.Sum(r => r.GuestCount);
+
+        Console.WriteLine();
+        Console.WriteLine($"Totalt: {totalGuests} gäster.");
+    }
 }

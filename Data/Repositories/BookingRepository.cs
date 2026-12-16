@@ -77,11 +77,12 @@ public class BookingRepository : IBookingRepository
         var sql = """
             SELECT rtb.Bookingid, rtb.GuestCount, s.Description AS StandardDescription, 
             rtb.StandardId, c.Name AS CustomerName, rtb.Id AS RoomToBookingId, 
-            rtb.BookedCheckout, rtb.BookedArrival
+            rtb.BookedCheckout, rtb.BookedArrival, r.RoomNumber
             From RoomToBooking rtb
             JOIN Standard s on rtb.StandardId = s.Id
             JOIN Booking b on rtb.BookingId = b.Id
             JOIN Customer c on b.CustomerId = c.Id
+            LEFT JOIN Room r on rtb.RoomId = r.Id
             Where rtb.CheckIn IS NOT NULL AND rtb.CheckOut IS NULL
             Order by c.Name ASC;
             """;
