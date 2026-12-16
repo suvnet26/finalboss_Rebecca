@@ -43,7 +43,7 @@
                     break;
 
                 case "4":
-                    //recension
+                    _reviewMenu.ReviewMenu();
                     ConsoleInputReader.WaitForAnyKey();
                     break;
 
