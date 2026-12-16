@@ -80,11 +80,23 @@ public class RoomService
                 new AvailableStandard
                 {
                     Standard = standard,
-                    FreeRooms = standard.Quantity - maxRoomsBookedOneNight,
+                    //Never below 0, a closed room can leave more bookings than rooms
+                    FreeRooms = Math.Max(0, standard.Quantity - maxRoomsBookedOneNight),
                 }
             );
         }
 
         return result;
+    }
+
+    public List<RoomOverview> GetRooms()
+    {
+        List<RoomOverview> rooms = _roomRepository.GetRooms();
+        return rooms;
+    }
+
+    public void SetRoomActive(int roomId, bool isActive)
+    {
+        _roomRepository.SetRoomActive(roomId, isActive);
     }
 }

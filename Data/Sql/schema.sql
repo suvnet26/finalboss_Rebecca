@@ -30,6 +30,7 @@ CREATE TABLE Room (
     Id          INT            NOT NULL AUTO_INCREMENT,
     RoomNumber  VARCHAR(128)   NOT NULL,
     StandardId  INT            NOT NULL,      -- int (inte varchar) så den matchar Standard.Id
+    IsActive    BOOLEAN        NOT NULL DEFAULT TRUE,  -- FALSE när rummet är stängt, t.ex. vid renovering
     PRIMARY KEY (Id),
     FOREIGN KEY (StandardId) REFERENCES Standard(Id)
 );

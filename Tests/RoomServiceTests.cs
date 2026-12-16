@@ -119,4 +119,30 @@ public class RoomServiceTests
         //Assert
         Assert.Equal(0, availableStandards[0].FreeRooms);
     }
+
+    [Fact]
+    public void FindAvailableRooms_MoreBookingsThanActiveRooms_ReturnsZeroFreeRooms()
+    {
+        //Arrange
+        DateTime arrival = DateTime.Today.AddDays(10);
+        DateTime departure = arrival.AddDays(2);
+        var booking = new BookedPeriod
+        {
+            StandardId = 1,
+            BookedArrival = arrival,
+            BookedCheckout = departure,
+        };
+        var fake = new FakeRoomRepository
+        {
+            Standards = [new Standard { Id = 1, Quantity = 1 }],
+            BookedPeriods = [booking, booking],
+        };
+        var service = new RoomService(fake);
+
+        //Act
+        List<AvailableStandard> availableStandards = service.FindAvailableRooms(arrival, departure);
+
+        //Assert
+        Assert.Equal(0, availableStandards[0].FreeRooms);
+    }
 }

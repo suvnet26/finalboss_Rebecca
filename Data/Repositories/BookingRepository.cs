@@ -110,6 +110,7 @@ public class BookingRepository : IBookingRepository
                 AND RoomToBooking.CheckOut IS NULL
                 )
                 AND Room.StandardId = @standardId
+                AND Room.IsActive = TRUE
                 LIMIT 1
                 """;
             Room? room = connection.QueryFirstOrDefault<Room>(

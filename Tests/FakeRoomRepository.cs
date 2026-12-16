@@ -12,4 +12,11 @@ public class FakeRoomRepository : IRoomRepository
     {
         return Standards;
     }
+
+    public List<RoomOverview> GetRooms()
+    {
+        return [];
+    }
+
+    public void SetRoomActive(int roomId, bool isActive) { }
 }

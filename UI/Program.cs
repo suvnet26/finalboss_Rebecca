@@ -15,6 +15,7 @@
         new ReviewRepository()
     );
     private static readonly ReviewMenu _reviewMenu = new ReviewMenu(_reviewService);
+    private static readonly RoomMenu _roomMenu = new RoomMenu(_roomService);
 
     public static void Main()
     {
@@ -25,7 +26,7 @@
             Console.WriteLine("---------------------------------");
             Console.WriteLine("------------- MENY ------------");
             Console.WriteLine("1.Boka   2.Checka in/ut  3.Avboka");
-            Console.WriteLine("4.Recension  5.Brandlista  6.Avsluta");
+            Console.WriteLine("4.Recension  5.Brandlista  6.Hantera rum  7.Avsluta");
             string choice = ConsoleInputReader.ReadNonEmptyText("Välj: ");
             switch (choice)
             {
@@ -57,6 +58,11 @@
                     break;
 
                 case "6":
+                    _roomMenu.OpenOrCloseRoom();
+                    ConsoleInputReader.WaitForAnyKey();
+                    break;
+
+                case "7":
                     Console.WriteLine("Hej då!");
                     return;
 
