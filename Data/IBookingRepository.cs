@@ -7,6 +7,6 @@ public interface IBookingRepository
         DateTime departure,
         decimal price
     );
-    List<TodaysArrival> GetTodaysArrivals(DateTime date);
-    public List<string> CheckInAndAssignRooms(List<TodaysArrival> selectedRooms);
+    List<BookedRoom> GetTodaysArrivals(DateTime date);
+    public List<string> CheckInAndAssignRooms(List<BookedRoom> selectedRooms);
 }

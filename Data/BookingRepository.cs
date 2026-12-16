@@ -53,7 +53,7 @@ public class BookingRepository : IBookingRepository
         return bookingId;
     }
 
-    public List<TodaysArrival> GetTodaysArrivals(DateTime date)
+    public List<BookedRoom> GetTodaysArrivals(DateTime date)
     {
         var sql = """
             SELECT rtb.Bookingid, rtb.GuestCount, s.Description AS StandardDescription, 
@@ -67,17 +67,17 @@ public class BookingRepository : IBookingRepository
             """;
         using var connection = new MySqlConnection(_connectionString);
 
-        var todaysArrivals = connection.Query<TodaysArrival>(sql, new { date });
+        var todaysArrivals = connection.Query<BookedRoom>(sql, new { date });
         return todaysArrivals.ToList();
     }
 
-    public List<string> CheckInAndAssignRooms(List<TodaysArrival> selectedRooms)
+    public List<string> CheckInAndAssignRooms(List<BookedRoom> selectedRooms)
     {
         List<string> roomNumbers = [];
         using var connection = new MySqlConnection(_connectionString);
         connection.Open();
         using var transaction = connection.BeginTransaction();
-        foreach (TodaysArrival selectedRoom in selectedRooms)
+        foreach (BookedRoom selectedRoom in selectedRooms)
         {
             var sqlRoom = """
                 SELECT Room.Id, Room.RoomNumber From Room

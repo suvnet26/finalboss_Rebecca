@@ -11,12 +11,12 @@ public class FakeBookingRepository : IBookingRepository
         return 1;
     }
 
-    public List<TodaysArrival> GetTodaysArrivals(DateTime date)
+    public List<BookedRoom> GetTodaysArrivals(DateTime date)
     {
         return [];
     }
 
-    public List<string> CheckInAndAssignRooms(List<TodaysArrival> selectedRooms)
+    public List<string> CheckInAndAssignRooms(List<BookedRoom> selectedRooms)
     {
         return [];
     }

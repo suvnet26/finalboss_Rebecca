@@ -159,7 +159,11 @@
     */
     private static void CheckInOrOut()
     {
-        string choice = ConsoleInputReader.ReadNonEmptyText("1.Checka in.   2.Checka ut.");
+        Console.Clear();
+        Console.WriteLine("--- Check in/ut ---");
+
+        Console.WriteLine("1.Checka in.   2.Checka ut.");
+        string choice = ConsoleInputReader.ReadNonEmptyText("Välj: ");
 
         if (choice == "1")
         {
@@ -176,8 +180,11 @@
    */
     private static void CheckIn()
     {
+        Console.Clear();
+        Console.WriteLine("--- Checka in ---");
+
         //Call method to get list of all bookings with arrival today
-        List<TodaysArrival> todaysArrivals = _bookingService.GetArrivals();
+        List<BookedRoom> todaysArrivals = _bookingService.GetArrivals();
 
         //Go back to menu if no booking is found
         if (todaysArrivals.Count == 0)
@@ -186,23 +193,9 @@
             return;
         }
 
-        //GroupBy BookingId to create a clean list for user
-        var bookings = todaysArrivals.GroupBy(a => a.BookingId);
-
         Console.WriteLine("Gäster som ska checka in idag:");
 
-        foreach (var booking in bookings)
-        {
-            //Print out bookingId and name of customer
-            Console.WriteLine($"Bokning {booking.Key}: {booking.First().CustomerName}");
-
-            //Then list all rooms linked to that bookingId
-            foreach (TodaysArrival room in booking)
-            {
-                string guestWord = room.GuestCount > 1 ? "gäster" : "gäst";
-                Console.WriteLine($"    {room.StandardDescription}, {room.GuestCount} {guestWord}");
-            }
-        }
+        ShowBookings(todaysArrivals);
 
         //Select which one to check in and link bookingnumber to match bookingId
         int bookingNumber = ConsoleInputReader.ReadInt("Bokningsnummer att checka in: ");
@@ -215,7 +208,7 @@
             bookingNumber = ConsoleInputReader.ReadInt("Bokningsnummer: ");
         }
 
-        List<TodaysArrival> selectedRooms = todaysArrivals
+        List<BookedRoom> selectedRooms = todaysArrivals
             .Where(b => b.BookingId == bookingNumber)
             .ToList();
 
@@ -373,5 +366,24 @@
     {
         bool hasFreeRooms = availableStandards.Any(r => r.FreeRooms > 0);
         return hasFreeRooms;
+    }
+
+    private static void ShowBookings(List<BookedRoom> bookedRooms)
+    {
+        //GroupBy BookingId to create a clean list for user
+        var bookings = bookedRooms.GroupBy(a => a.BookingId);
+
+        foreach (var booking in bookings)
+        {
+            //Print out bookingId and name of customer
+            Console.WriteLine($"Bokning {booking.Key}: {booking.First().CustomerName}");
+
+            //Then list all rooms linked to that bookingId
+            foreach (BookedRoom room in booking)
+            {
+                string guestWord = room.GuestCount > 1 ? "gäster" : "gäst";
+                Console.WriteLine($"    {room.StandardDescription}, {room.GuestCount} {guestWord}");
+            }
+        }
     }
 }

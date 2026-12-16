@@ -1,4 +1,4 @@
-public class TodaysArrival
+public class BookedRoom
 {
     public int RoomToBookingId { get; set; }
     public int BookingId { get; set; }
