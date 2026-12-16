@@ -8,4 +8,5 @@ public class BookedRoom
     public string StandardDescription { get; set; } = "";
     public int GuestCount { get; set; }
     public DateTime BookedCheckout { get; set; }
+    public DateTime BookedArrival { get; set; }
 }

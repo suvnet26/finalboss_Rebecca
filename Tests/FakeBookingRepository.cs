@@ -32,4 +32,6 @@ public class FakeBookingRepository : IBookingRepository
     {
         return [];
     }
+
+    public void CancellBooking(int bookingId) { }
 }

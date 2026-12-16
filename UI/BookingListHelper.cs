@@ -10,7 +10,8 @@ public static class BookingListHelper
             //Print out bookingId and name of customer
             Console.WriteLine(
                 $"Bokning {booking.Key}: {booking.First().CustomerName}, "
-                    + $"planerad avresa {booking.First().BookedCheckout:yyyy-MM-dd}"
+                    + $"Ankomst: {booking.First().BookedArrival:yyyy-MM-dd} - "
+                    + $"Avfärd: {booking.First().BookedCheckout:yyyy-MM-dd}"
             );
 
             //Then list all rooms linked to that bookingId
@@ -19,6 +20,7 @@ public static class BookingListHelper
                 string guestWord = room.GuestCount > 1 ? "gäster" : "gäst";
                 Console.WriteLine($"    {room.StandardDescription}, {room.GuestCount} {guestWord}");
             }
+            Console.WriteLine();
         }
     }
 

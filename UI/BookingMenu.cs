@@ -271,15 +271,16 @@ class BookingMenu
 
         BookingListHelper.ShowBookings(cancellableBookings);
         int bookingNumber = BookingListHelper.ReadBookingNumber(cancellableBookings);
-        bool cancell = ConsoleInputReader.ReadYesOrNo(
+        bool cancel = ConsoleInputReader.ReadYesOrNo(
             $"Vill du avboka bokning nummer {bookingNumber}? "
         );
-        if (!cancell)
+        if (!cancel)
         {
             Console.WriteLine($"Bokning {bookingNumber} är fortsatt aktiv.");
             return;
         }
 
-        _bookingService.CancellBooking(bookingNumber);
+        _bookingService.CancelBooking(bookingNumber);
+        Console.WriteLine($"Bokning {bookingNumber} är nu avbokad.");
     }
 }
