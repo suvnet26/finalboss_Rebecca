@@ -5,6 +5,12 @@
         new BookingRepository()
     );
     private static readonly CustomerService _customerService = new CustomerService();
+    private static readonly CheckInMenu _checkInMenu = new CheckInMenu(_bookingService);
+    private static readonly BookingMenu _bookingMenu = new BookingMenu(
+        _bookingService,
+        _roomService,
+        _customerService
+    );
 
     public static void Main()
     {
