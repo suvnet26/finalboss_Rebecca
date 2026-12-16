@@ -66,14 +66,17 @@ public class BookingRepository : IBookingRepository
             Order by c.Name ASC;
             """;
         using var connection = new MySqlConnection(_connectionString);
+
         var todaysArrivals = connection.Query<TodaysArrival>(sql, new { date });
         return todaysArrivals.ToList();
     }
 
-    public List<string> CheckInAndAssaginRooms(List<TodaysArrival> selectedRooms)
+    public List<string> CheckInAndAssignRooms(List<TodaysArrival> selectedRooms)
     {
         List<string> roomNumbers = [];
         using var connection = new MySqlConnection(_connectionString);
+        connection.Open();
+        using var transaction = connection.BeginTransaction();
         foreach (TodaysArrival selectedRoom in selectedRooms)
         {
             var sqlRoom = """
@@ -90,8 +93,10 @@ public class BookingRepository : IBookingRepository
                 """;
             Room? room = connection.QueryFirstOrDefault<Room>(
                 sqlRoom,
-                new { standardId = selectedRoom.StandardId }
+                new { standardId = selectedRoom.StandardId },
+                transaction
             );
+
             if (room == null)
             {
                 throw new InvalidOperationException("Det finns inget ledigt rum av rätt standard.");
@@ -103,12 +108,17 @@ public class BookingRepository : IBookingRepository
                 WHERE Id = @roomToBookingId;
 
                 """;
+
             connection.Execute(
                 sqlCheckIn,
-                new { roomId = room.Id, roomToBookingId = selectedRoom.RoomToBookingId }
+                new { roomId = room.Id, roomToBookingId = selectedRoom.RoomToBookingId },
+                transaction
             );
+
             roomNumbers.Add(room.RoomNumber);
         }
+
+        transaction.Commit();
         return roomNumbers;
     }
 }

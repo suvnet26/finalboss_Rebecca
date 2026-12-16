@@ -16,7 +16,7 @@ public class FakeBookingRepository : IBookingRepository
         return [];
     }
 
-    public List<string> CheckInAndAssaginRooms(List<TodaysArrival> selectedRooms)
+    public List<string> CheckInAndAssignRooms(List<TodaysArrival> selectedRooms)
     {
         return [];
     }

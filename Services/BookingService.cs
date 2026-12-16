@@ -49,7 +49,7 @@ public class BookingService
 
     public List<string> CheckInBooking(List<TodaysArrival> selectedRooms)
     {
-        List<string> roomNumber = _bookingRepository.CheckInAndAssaginRooms(selectedRooms);
+        List<string> roomNumber = _bookingRepository.CheckInAndAssignRooms(selectedRooms);
         return roomNumber;
     }
 }

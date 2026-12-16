@@ -219,9 +219,16 @@
             .Where(b => b.BookingId == bookingNumber)
             .ToList();
 
-        List<string> roomNumber = _bookingService.CheckInBooking(selectedRooms);
-        Console.WriteLine($"Bokning {bookingNumber} är nu incheckad.");
-        Console.WriteLine($"Rumsnummer: {string.Join(", ", roomNumber)}");
+        try
+        {
+            List<string> roomNumber = _bookingService.CheckInBooking(selectedRooms);
+            Console.WriteLine($"Bokning {bookingNumber} är nu incheckad.");
+            Console.WriteLine($"Rumsnummer: {string.Join(", ", roomNumber)}");
+        }
+        catch (InvalidOperationException ex)
+        {
+            Console.WriteLine(ex.Message);
+        }
     }
 
     private static void ShowAvailableRooms(List<AvailableStandard> availableStandards)
