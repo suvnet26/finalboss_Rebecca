@@ -7,4 +7,5 @@ public class BookedRoom
     public int StandardId { get; set; }
     public string StandardDescription { get; set; } = "";
     public int GuestCount { get; set; }
+    public DateTime BookedCheckout { get; set; }
 }
